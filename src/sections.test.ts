@@ -1,0 +1,1 @@
+import {expect,test} from 'vitest';import {sections} from './sections';test('eight unique modules',()=>{expect(sections.length).toBe(8);expect(new Set(sections.map(s=>s.name)).size).toBe(8);});

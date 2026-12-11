@@ -1,0 +1,10 @@
+{
+  "identifier": "default",
+  "description": "Minimal desktop shell",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default"
+  ]
+}
