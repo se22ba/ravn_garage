@@ -2,6 +2,7 @@
 mod runtime;
 mod ai;
 mod projects;
+mod agent;
 use std::path::{Path,PathBuf};
 use tauri::Manager;
 fn workspace(base:&Path)->PathBuf {base.join("ravn-garage-data")}
@@ -14,5 +15,5 @@ fn workspace_status()->Result<String,String>{
  if !info.is_dir(){return Err("Ruta inválida".into());}
  Ok(format!("Espacio local disponible: {}",root.display()))
 }
-fn main(){tauri::Builder::default().manage(runtime::Runtime::default()).manage(projects::ProjectLock::default()).invoke_handler(tauri::generate_handler![workspace_status,runtime::hardware,runtime::runtime_start,runtime::runtime_stop,runtime::runtime_status,ai::model_pull,ai::ai_chat,ai::ai_bench,projects::project_list,projects::project_import,projects::project_files,projects::project_read]).build(tauri::generate_context!()).expect("RAVN GARAGE failed").run(|app,event|{if matches!(event,tauri::RunEvent::Exit){if let Err(e)=runtime::stop(&app.state::<runtime::Runtime>()){eprintln!("{e}");}}});}
+fn main(){tauri::Builder::default().manage(runtime::Runtime::default()).manage(projects::ProjectLock::default()).manage(agent::Pending::default()).invoke_handler(tauri::generate_handler![workspace_status,runtime::hardware,runtime::runtime_start,runtime::runtime_stop,runtime::runtime_status,ai::model_pull,ai::ai_chat,ai::ai_bench,projects::project_list,projects::project_import,projects::project_files,projects::project_read,agent::propose_edit,agent::apply_edit,agent::history_list,agent::restore_edit]).build(tauri::generate_context!()).expect("RAVN GARAGE failed").run(|app,event|{if matches!(event,tauri::RunEvent::Exit){if let Err(e)=runtime::stop(&app.state::<runtime::Runtime>()){eprintln!("{e}");}}});}
 #[cfg(test)]mod tests{use super::*;#[test]fn workspace_stays_under_base(){assert_eq!(workspace(Path::new("portable")),Path::new("portable").join("ravn-garage-data"));}}
