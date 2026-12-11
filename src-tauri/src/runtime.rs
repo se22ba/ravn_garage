@@ -12,7 +12,7 @@ fn output(cmd:&str,args:&[&str])->Option<String>{let mut c=Command::new(cmd);c.a
  let (model,context)=match vram{Some(m) if m>=11000=>("qwen3.5:9b",8192),Some(m) if m>=7000=>("qwen3.5:4b",4096),_=>("qwen3.5:4b",2048)};
  Hardware{cpu,ram_bytes:ram,gpu:name,vram_mib:vram,recommended_model:model.into(),context}
  }).await.expect("hardware worker")}
-fn root()->Result<PathBuf,String>{let exe=std::env::current_exe().map_err(|e|e.to_string())?;Ok(super::workspace(exe.parent().ok_or("Sin carpeta")?))}
+pub(crate) fn root()->Result<PathBuf,String>{let exe=std::env::current_exe().map_err(|e|e.to_string())?;Ok(super::workspace(exe.parent().ok_or("Sin carpeta")?))}
 fn binary(root:&Path)->PathBuf{root.join("runtime").join("ollama").join("ollama.exe")}
 const HOST:&str="127.0.0.1:11439";
 #[tauri::command] pub fn runtime_start(state:tauri::State<'_,Runtime>)->Result<String,String>{

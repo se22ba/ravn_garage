@@ -1,0 +1,2 @@
+# Initial inference benchmark
+The app downloads an allowlisted candidate through its dedicated local Ollama instance, then measures generation speed from server counters and validates one structured JSON response. Reports are saved in the portable data directory. This is not an agent benchmark or a hardware certification. No real Windows/GPU measurements have been performed. Requests currently serialize on the runtime lock; stop/exit can wait for an active request (timeout 600 seconds). Cancellation and process-tree lifecycle remain release blockers.
