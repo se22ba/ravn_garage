@@ -1,0 +1,2 @@
+# Project isolation — initial import
+Copies an unpacked folder into a private workspace; no ZIP extraction, writes to source, agent edits, snapshots or export yet. Rejects symlinks/reparse points during traversal, limits copied bytes and depth. Local filesystem races and Windows reserved names need further hardening before agent writes. Folder path is currently entered manually; native picker pending.
