@@ -1,0 +1,1 @@
+import {describe,it,expect} from 'vitest';import {axleLoads,aeroForce} from './vehicleMath';describe('engineering estimates',()=>{it('static loads',()=>expect(axleLoads(800,45)?.rear).toBeCloseTo(440));it('aero',()=>expect(aeroForce(1.2,1,1,180)).toBeCloseTo(1500));it('rejects invalid',()=>expect(axleLoads(800,110)).toBeNull())});

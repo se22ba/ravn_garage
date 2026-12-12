@@ -1,0 +1,2 @@
+export function axleLoads(mass:number,frontPercent:number){if(!Number.isFinite(mass)||mass<=0||!Number.isFinite(frontPercent)||frontPercent<0||frontPercent>100)return null;return {front:mass*frontPercent/100,rear:mass*(1-frontPercent/100)}}
+export function aeroForce(density:number,area:number,coefficient:number,speedKmh:number){if(![density,area,coefficient,speedKmh].every(Number.isFinite)||density<=0||area<=0||speedKmh<0)return null;const n=.5*density*area*coefficient*(speedKmh/3.6)**2;return Number.isFinite(n)?n:null}
