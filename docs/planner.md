@@ -1,0 +1,2 @@
+# GARAGE-006B.1 — Request planning
+Read-only plan from local model with requirements, questions and exact paths validated against a bounded filename inventory. Inventory ranking uses literal word overlap, not semantic retrieval. Budget is a heuristic, not exact token accounting. 16 KiB request cap, current 4096/8192 UI contexts, output cap 1400 tokens; long or complex requests may need subdivision. No automated execution, new-file creation, persistent conversation or requirement completion tracking yet. Model quality and real Formula mod tests pending.
