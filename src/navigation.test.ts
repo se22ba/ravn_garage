@@ -1,0 +1,1 @@
+import {test,expect} from 'vitest';import {groups,symbols} from './navigation';import {sections} from './sections';test('grouped navigation maps each route exactly once',()=>{const ids=groups.flatMap(g=>Array.from(g.routes));expect(ids.sort((a,b)=>a-b)).toEqual(sections.map((_,i)=>i));expect(symbols.length).toBe(sections.length)});
