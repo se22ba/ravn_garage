@@ -3,6 +3,7 @@ mod runtime;
 mod ai;
 mod projects;
 mod agent;
+mod patch;
 mod media;
 mod validation;
 mod versions;

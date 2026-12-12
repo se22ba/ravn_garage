@@ -21,6 +21,8 @@ fn validate_tasks(tasks:&[Task])->Result<(),String>{if tasks.is_empty()||tasks.l
  let mut changes=Vec::new();
  {let runtime=app.state::<Runtime>();let _g=ai::owned(&runtime)?;
  for (t,original) in tasks.iter().zip(originals){
+ if t.path.to_ascii_lowercase().ends_with(".jbeam"){if let Some(ref source)=original{let (replacement,summary)=crate::patch::propose(&model,context,&t.path,source,&format!("Solicitud global: {}\nTarea: {}",instruction,t.instruction))?;agent::check_text(&t.path,&replacement)?;changes.push(Change{path:t.path.clone(),original,replacement,summary});continue}}
+
  let payload=json!({"request":instruction,"task":t.instruction,"path":t.path,"original":original,"other_tasks":tasks.iter().map(|x|&x.path).collect::<Vec<_>>()});
  // Conservative byte budget for the serialized prompt, reserve for instructions/output.
  if payload.to_string().len()>(context as usize).saturating_sub(3000)*2{return Err(format!("Contexto insuficiente para {}. Dividí el trabajo o usá un contexto mayor.",t.path))}
