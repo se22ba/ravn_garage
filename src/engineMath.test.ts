@@ -1,0 +1,1 @@
+import {describe,it,expect} from 'vitest';import {speedKmh} from './engineMath';describe('theoretical speed',()=>{it('calculates without slip',()=>expect(speedKmh(6000,1,4,.3)).toBeCloseTo(169.646,3));it('rejects missing inputs',()=>expect(speedKmh(6000,1,0,.3)).toBeNull())});

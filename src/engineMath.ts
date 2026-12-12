@@ -1,0 +1,1 @@
+export function speedKmh(rpm:number,ratio:number,finalDrive:number,radius:number):number|null{if(![rpm,ratio,finalDrive,radius].every(Number.isFinite)||rpm<=0||ratio<=0||finalDrive<=0||radius<=0)return null;const v=rpm/(ratio*finalDrive)*2*Math.PI*radius*60/1000;return Number.isFinite(v)?v:null}
