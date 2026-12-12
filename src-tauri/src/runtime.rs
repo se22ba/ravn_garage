@@ -1,6 +1,6 @@
 use serde::Serialize;
-use std::{path::{Path,PathBuf},process::{Child,Command,Stdio},sync::Mutex};
-#[derive(Default)] pub struct Runtime(pub Mutex<Option<Child>>);
+use std::{path::{Path,PathBuf},process::{Command,Stdio},sync::Mutex};
+#[derive(Default)] pub struct Runtime(pub Mutex<Option<crate::job::OwnedChild>>);
 #[derive(Serialize)] pub struct Hardware { pub cpu:String,pub ram_bytes:Option<u64>,pub gpu:String,pub vram_mib:Option<u64>,pub recommended_model:String,pub context:u32 }
 fn output(cmd:&str,args:&[&str])->Option<String>{let mut c=Command::new(cmd);c.args(args);#[cfg(windows)]{use std::os::windows::process::CommandExt;c.creation_flags(0x08000000);}let o=c.output().ok()?;if !o.status.success(){return None}Some(String::from_utf8_lossy(&o.stdout).trim().to_string())}
 #[tauri::command] pub async fn hardware()->Hardware{tauri::async_runtime::spawn_blocking(||{
@@ -23,8 +23,8 @@ const HOST:&str="127.0.0.1:11439";
  std::fs::create_dir_all(root.join("models")).map_err(|e|e.to_string())?;
  let mut cmd=Command::new(exe);cmd.arg("serve").env("OLLAMA_HOST",HOST).env("OLLAMA_MODELS",root.join("models")).env("OLLAMA_NO_CLOUD","1").env("OLLAMA_NUM_PARALLEL","1").env("OLLAMA_MAX_LOADED_MODELS","1").stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
  #[cfg(windows)]{use std::os::windows::process::CommandExt;cmd.creation_flags(0x08000000);}
- *guard=Some(cmd.spawn().map_err(|e|e.to_string())?);Ok("Proceso iniciado; comprobar disponibilidad".into())
+ *guard=Some(crate::job::OwnedChild::spawn(&mut cmd).map_err(|e|e.to_string())?);Ok("Proceso iniciado; comprobar disponibilidad".into())
 }
-pub fn stop(state:&Runtime)->Result<String,String>{let mut g=state.0.lock().map_err(|_|"Runtime bloqueado")?;if let Some(c)=g.as_mut(){if c.try_wait().map_err(|e|e.to_string())?.is_none(){c.kill().map_err(|e|e.to_string())?;}c.wait().map_err(|e|e.to_string())?;}*g=None;Ok("Proceso propio detenido; VRAM aún no verificada".into())}
+pub fn stop(state:&Runtime)->Result<String,String>{let mut g=state.0.lock().map_err(|_|"Runtime bloqueado")?;if let Some(c)=g.as_mut(){if c.try_wait().map_err(|e|e.to_string())?.is_none(){c.kill().map_err(|e|e.to_string())?;}c.wait().map_err(|e|e.to_string())?;}*g=None;Ok("Proceso propio detenido; cierre de job solicitado. VRAM aún no verificada".into())}
 #[tauri::command] pub fn runtime_stop(state:tauri::State<'_,Runtime>)->Result<String,String>{stop(&state)}
 #[tauri::command] pub fn runtime_status(state:tauri::State<'_,Runtime>)->Result<String,String>{let mut g=state.0.lock().map_err(|_|"Runtime bloqueado")?;if let Some(c)=g.as_mut(){if c.try_wait().map_err(|e|e.to_string())?.is_none(){return Ok("Proceso propio activo".into())}}Ok("Detenido".into())}

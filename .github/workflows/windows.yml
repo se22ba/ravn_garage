@@ -25,5 +25,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: ravn-garage-windows-dev
-          path: src-tauri/target/release/ravn-garage.exe
+          path: |
+            src-tauri/target/release/ravn-garage.exe
+            docs/PORTABLE-QUICKSTART.txt
           if-no-files-found: error

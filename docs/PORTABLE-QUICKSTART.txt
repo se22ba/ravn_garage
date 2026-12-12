@@ -1,0 +1,3 @@
+RAVN GARAGE — Windows x64 development build
+Extract the artifact to a writable folder. Run ravn-garage.exe. Microsoft Edge WebView2 Runtime must be installed.
+Open Configuración. Obtain official portable Windows x64 ZIPs for Ollama and Blender and independent vendor SHA-256 checksums. Blender must support COLLADA for DAE conversion. Verify and install from the GUI. Detect hardware, start AI, download the proposed model and run Bench. Use trusted mods. Stop AI before playing. Development build, not validated on target PCs.

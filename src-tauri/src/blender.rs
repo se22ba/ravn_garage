@@ -1,13 +1,13 @@
 use crate::projects::{self,ProjectLock};
 use std::{fs,path::{Path,PathBuf},process::{Command,Stdio},time::{Duration,Instant},sync::Mutex};
 use tauri::Manager;
-#[derive(Default)]pub struct BlenderLock(Mutex<()>);
+#[derive(Default)]pub struct BlenderLock(pub(crate) Mutex<()>);
 const SCRIPT:&str=include_str!("convert_asset.py");
 fn binary()->Result<PathBuf,String>{let root=crate::runtime::root()?;let p=root.join("runtime/blender/blender.exe");if !projects::plain(&p)?.is_file(){return Err("Falta Blender portable".into())}Ok(p)}
 fn process(exe:&Path,args:&[&std::ffi::OsStr],cwd:&Path,limit:Duration)->Result<(),String>{
  let mut c=Command::new(exe);c.args(args).current_dir(cwd).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).env_remove("PYTHONPATH").env_remove("PYTHONHOME");
  #[cfg(windows)]{use std::os::windows::process::CommandExt;c.creation_flags(0x08000000);}
- let mut child=c.spawn().map_err(|e|e.to_string())?;let start=Instant::now();loop{match child.try_wait(){Ok(Some(s))=>return if s.success(){Ok(())}else{Err(format!("Blender terminó con {s}"))},Ok(None)=>{},Err(e)=>{let _=child.kill();let _=child.wait();return Err(e.to_string())}}if start.elapsed()>limit{let _=child.kill();let _=child.wait();return Err("Blender excedió el tiempo máximo".into())}std::thread::sleep(Duration::from_millis(100));}
+ let mut child=crate::job::OwnedChild::spawn(&mut c).map_err(|e|e.to_string())?;let start=Instant::now();loop{match child.try_wait(){Ok(Some(s))=>return if s.success(){Ok(())}else{Err(format!("Blender terminó con {s}"))},Ok(None)=>{},Err(e)=>{let _=child.kill();let _=child.wait();return Err(e.to_string())}}if start.elapsed()>limit{let _=child.kill();let _=child.wait();return Err("Blender excedió el tiempo máximo".into())}std::thread::sleep(Duration::from_millis(100));}
 }
 #[tauri::command]pub fn blender_status()->String{match binary(){Ok(p)=>format!("Blender portable encontrado: {}",p.display()),Err(_)=>"Blender no instalado. Ubicá la distribución portable en ravn-garage-data/runtime/blender.".into()}}
 fn supported(path:&str)->bool{matches!(path.rsplit('.').next().unwrap_or("").to_ascii_lowercase().as_str(),"dae"|"obj"|"glb"|"fbx")}
