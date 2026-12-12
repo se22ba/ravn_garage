@@ -24,3 +24,19 @@ fn rate(tokens:u64,ns:u64)->Option<f64>{if ns==0||tokens==0{None}else{Some(token
 #[cfg(test)]mod tests{use super::*;#[test]fn rates(){assert_eq!(rate(30,1_000_000_000),Some(30.0));assert_eq!(rate(0,0),None);}#[test]fn profiles(){assert!(profile("qwen3.5:9b",8192).is_ok());assert!(profile("cloud",8192).is_err());assert!(profile("qwen3.5:4b",999999).is_err());}}
 
 pub(crate) fn resident_size(model:&str)->Result<(u64,u64),String>{let c=reqwest::blocking::Client::builder().no_proxy().redirect(reqwest::redirect::Policy::none()).timeout(Duration::from_secs(3)).build().map_err(|e|e.to_string())?;let v=decode(c.get(format!("{BASE}/api/ps")).send().map_err(|e|e.to_string())?)?;let m=v["models"].as_array().and_then(|rows|rows.iter().find(|m|m["name"].as_str()==Some(model)||m["model"].as_str()==Some(model))).ok_or("Modelo no residente")?;Ok((m["size"].as_u64().ok_or("Tamaño ausente")?,m["size_vram"].as_u64().ok_or("VRAM ausente")?))}
+
+pub(crate) fn stream_chat(model:&str,mut body:Value,cancel:&std::sync::atomic::AtomicBool,mut emit:impl FnMut(&str)->Result<(),String>)->Result<(String,Value),String>{
+ use std::io::{BufRead,BufReader,Read};use std::sync::atomic::Ordering;
+ let check=||{if cancel.load(Ordering::SeqCst){Err("Generación cancelada; mensaje no guardado".to_string())}else{crate::game::ensure_ai_allowed()}};
+ check()?;require_models(&[model])?;if model.starts_with("qwen3.5:"){body["think"]=json!(false);}
+ check()?;let r=client()?.post(format!("{BASE}/api/chat")).json(&body).send().map_err(|e|format!("No se pudo conectar con IA local: {e}"))?;
+ if !r.status().is_success(){return decode(r).and_then(|_|Err("Respuesta HTTP inválida".into()))}
+ let mut reader=BufReader::new(r);let mut answer=String::new();let mut pending=String::new();let mut last=std::time::Instant::now();let mut line=String::new();
+ loop{check()?;line.clear();let n=(&mut reader).take(256*1024).read_line(&mut line).map_err(|e|e.to_string())?;check()?;if n==0{return Err("Flujo interrumpido; respuesta no guardada".into())}if n>=256*1024{return Err("Fragmento demasiado grande".into())}
+ let v:Value=serde_json::from_str(&line).map_err(|e|format!("Fragmento inválido: {e}"))?;if let Some(e)=v["error"].as_str(){return Err(e.chars().take(500).collect())}
+ if let Some(t)=v["message"]["content"].as_str(){if answer.len()+t.len()>32000{return Err("Respuesta demasiado extensa".into())}answer.push_str(t);pending.push_str(t)}
+ let done=v["done"].as_bool()==Some(true);
+ if !pending.is_empty()&&(done||last.elapsed()>=Duration::from_millis(40)||pending.len()>=256){emit(&pending)?;pending.clear();last=std::time::Instant::now()}
+ if done{check()?;return Ok((answer,v))}
+ }
+}
