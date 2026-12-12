@@ -1,7 +1,7 @@
 import {useEffect,useState,useRef} from 'react';
 import {listen} from '@tauri-apps/api/event';
 import {invoke} from '@tauri-apps/api/core';
-import {ChatMarkdown,CopyText} from './ChatMarkdown';
+import {ChatMarkdown,CopyText} from './ChatResponseView';
 import type {Profile} from './WorkshopContext';
 type Attachment={name:string;content:string};
 type Message={role:'user'|'assistant';content:string;attachments?:Attachment[]};
