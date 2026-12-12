@@ -19,3 +19,5 @@ impl OwnedChild{
  pub fn kill(&mut self)->io::Result<()>{self.child.kill()}
  pub fn wait(&mut self)->io::Result<ExitStatus>{self.child.wait()}
 }
+
+#[cfg(all(test,windows))]mod tests{use super::*;#[test]fn owned_child_stops(){let mut cmd=Command::new("cmd.exe");cmd.args(["/d","/c","ping -n 30 127.0.0.1 > nul"]);let mut child=OwnedChild::spawn(&mut cmd).unwrap();assert!(child.try_wait().unwrap().is_none());child.kill().unwrap();child.wait().unwrap();assert!(child.try_wait().unwrap().is_some());}}

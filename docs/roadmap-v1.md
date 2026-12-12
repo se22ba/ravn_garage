@@ -25,7 +25,7 @@ Approved scope: 2026-12-11. Formula engineering, livery and telemetry are part o
 | 014 | Portable distribution | Double-click setup and packaging, dependency integrity, no subscription |
 | QA | Acceptance | Test both PCs, real Formula mods, simple and long requests, setup generation, export and telemetry loop, recovery, offline operation and clean exit |
 
-Next code block: 006B after the 005B CI gate succeeds. Split into independently compilable increments: requirement planning and bounded discovery; staged multi-file create/edit with explicit apply and recovery; persistent conversation/requirement ledger; agent benchmarks. Do not equate an implemented screen or green CI with release acceptance.
+Current delivery: macro N QA hardening; see qa-acceptance.md. Split into independently compilable increments: requirement planning and bounded discovery; staged multi-file create/edit with explicit apply and recovery; persistent conversation/requirement ledger; agent benchmarks. Do not equate an implemented screen or green CI with release acceptance.
 
 ## Adaptive context
 
@@ -41,3 +41,6 @@ Every code increment must pass Windows CI before proceeding. V1 requires all lis
 
 ## Conversational acceptance
 Friendly Spanish track-engineer interaction, context-aware questions before ambiguous changes, grounded summaries after confirmed execution, relevant driving feedback prompts (understeer/oversteer, corner phase, conditions), persistent project conversation and no invented results. Conversation and execution are separate responsibilities.
+
+## Additional approved V1 requirements
+Game Bridge: configurable game executable and mods directory, direct publication/launch, mode game in engineer and Garage, backend AI/game exclusion. Persistence: closing or entering game mode must preserve confirmed progress; cache cleaning is selective and explicit. Recovery, storage inventory and backup/restore are release gates. No implicit deletion of user data.

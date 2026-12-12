@@ -14,7 +14,7 @@ fn supported(path:&str)->bool{matches!(path.rsplit('.').next().unwrap_or("").to_
 #[tauri::command]pub async fn blender_convert(app:tauri::AppHandle,name:String,path:String)->Result<Vec<u8>,String>{
  if !supported(&path){return Err("Formato de conversión no admitido".into())}
  tauri::async_runtime::spawn_blocking(move||{
- let serial=app.state::<BlenderLock>();let _s=serial.0.lock().map_err(|_|"Blender bloqueado")?;
+ let serial=app.state::<BlenderLock>();let _s=serial.0.lock().map_err(|_|"Blender bloqueado")?;crate::game::ensure_ai_allowed()?;
  let exe=binary()?;let root=crate::runtime::root()?;let base=root.join("conversion");fs::create_dir_all(&base).map_err(|e|e.to_string())?;if !projects::plain(&base)?.is_dir(){return Err("Carpeta inválida".into())}
  let stamp=std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|e|e.to_string())?.as_nanos();let stage=base.join(format!("job-{stamp}"));fs::create_dir(&stage).map_err(|e|e.to_string())?;
  let result=(||{let source={let lock=app.state::<ProjectLock>();let _g=lock.0.lock().map_err(|_|"Proyecto bloqueado")?;let project=projects::project(&name)?;let input=projects::resolve(&project,&path)?;let m=projects::plain(&input)?;if !m.is_file()||m.len()>128*1024*1024{return Err("Modelo inválido o superior a 128 MiB".into())}let copy=stage.join("assets");let mut budget=2*1024*1024*1024;projects::copy_tree(&project,&copy,&mut budget,0)?;projects::resolve(&copy,&path)?};

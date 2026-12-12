@@ -1,4 +1,4 @@
-name: Windows foundation
+name: Windows QA build
 on:
   push:
     branches: [main]
@@ -28,4 +28,5 @@ jobs:
           path: |
             src-tauri/target/release/ravn-garage.exe
             docs/PORTABLE-QUICKSTART.txt
+            docs/qa-acceptance.md
           if-no-files-found: error
