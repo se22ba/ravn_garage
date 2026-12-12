@@ -12,6 +12,7 @@ mod planner;
 mod batch;
 mod conversation;
 mod general_chat;
+mod document_text;
 mod evidence;
 mod memory;
 mod blender;
