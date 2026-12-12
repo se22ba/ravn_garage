@@ -16,6 +16,7 @@ import {AdaptivePanel} from './AdaptivePanel';
 import {SetupPanel} from './SetupPanel';
 import {StoragePanel} from './StoragePanel';
 import {GameConfig} from './GamePanel';
+import {GeneralChatPanel} from './GeneralChatPanel';
 import {Dashboard} from './Dashboard';
 import {sections} from './sections';
 import {WorkshopContext,type Profile} from './WorkshopContext';
@@ -43,5 +44,6 @@ return <WorkshopContext.Provider value={{project,select:selectProject,profile,ch
 {active===9&&<FormulaPanel onEngineer={engineer}/>}
 {active===10&&<LiveryPanel onStudio={name=>{if(!mayLeave())return;selectProject(name);setStudioProject(name);setActive(2)}}/>}
 {active===11&&<TelemetryPanel onEngineer={engineer}/>}
+{active===12&&<GeneralChatPanel profile={profile} aiState={runtime.state} onSetup={()=>navigate(7)}/>}
 </div>}{!initialized&&<p>Recuperando tu taller…</p>}</main></div></WorkshopContext.Provider>}
 createRoot(document.getElementById('root')!).render(<App/>);
