@@ -15,6 +15,7 @@ mod evidence;
 mod memory;
 mod blender;
 mod engineering;
+mod semantic;
 mod powertrain;
 mod vehicle_lab;
 mod formula;
