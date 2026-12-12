@@ -16,7 +16,8 @@ pub(crate) fn root()->Result<PathBuf,String>{let exe=std::env::current_exe().map
 fn binary(root:&Path)->PathBuf{root.join("runtime").join("ollama").join("ollama.exe")}
 const HOST:&str="127.0.0.1:11439";
 #[tauri::command] pub fn runtime_start(state:tauri::State<'_,Runtime>)->Result<String,String>{
- let mut guard=state.0.lock().map_err(|_|"Runtime bloqueado")?;
+ let mut guard=state.0.try_lock().map_err(|_|"Motor ocupado")?;
+ crate::game::ensure_ai_allowed()?;
  if let Some(c)=guard.as_mut(){if c.try_wait().map_err(|e|e.to_string())?.is_none(){return Ok("Proceso propio activo".into())}}
  let root=root()?;let exe=binary(&root);if !exe.is_file(){return Err(format!("Falta Ollama portable en {}",exe.display()))}
  if std::net::TcpStream::connect(HOST).is_ok(){return Err("Puerto local ocupado; no se utilizará un proceso ajeno".into())}
@@ -25,7 +26,8 @@ const HOST:&str="127.0.0.1:11439";
  #[cfg(windows)]{use std::os::windows::process::CommandExt;cmd.creation_flags(0x08000000);}
  *guard=Some(crate::job::OwnedChild::spawn(&mut cmd).map_err(|e|e.to_string())?);Ok("Proceso iniciado; comprobar disponibilidad".into())
 }
-pub fn stop(state:&Runtime)->Result<String,String>{let mut g=state.0.lock().map_err(|_|"Runtime bloqueado")?;if let Some(c)=g.as_mut(){if c.try_wait().map_err(|e|e.to_string())?.is_none(){c.kill().map_err(|e|e.to_string())?;}c.wait().map_err(|e|e.to_string())?;}*g=None;Ok("Proceso propio detenido; cierre de job solicitado. VRAM aún no verificada".into())}
+pub(crate) fn stop_locked(g:&mut Option<crate::job::OwnedChild>)->Result<String,String>{if let Some(c)=g.as_mut(){if c.try_wait().map_err(|e|e.to_string())?.is_none(){c.kill().map_err(|e|e.to_string())?;}c.wait().map_err(|e|e.to_string())?;}*g=None;Ok("Proceso propio detenido; cierre de job solicitado. VRAM aún no verificada".into())}
+pub fn stop(state:&Runtime)->Result<String,String>{let mut g=state.0.lock().map_err(|_|"Runtime bloqueado")?;stop_locked(&mut g)}
 #[tauri::command] pub fn runtime_stop(state:tauri::State<'_,Runtime>)->Result<String,String>{stop(&state)}
 #[tauri::command] pub fn runtime_status(state:tauri::State<'_,Runtime>)->Result<String,String>{let mut g=state.0.lock().map_err(|_|"Runtime bloqueado")?;if let Some(c)=g.as_mut(){if c.try_wait().map_err(|e|e.to_string())?.is_none(){return Ok("Proceso propio activo".into())}}Ok("Detenido".into())}
 

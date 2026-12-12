@@ -16,6 +16,7 @@ import {AdaptivePanel} from './AdaptivePanel';
 import {AiPanel} from './AiPanel';
 import {SetupPanel} from './SetupPanel';
 import {RuntimePanel} from './RuntimePanel';
+import {GameConfig} from './GamePanel';
 import {Dashboard} from './Dashboard';
 import {sections} from './sections';
 import {groups,symbols} from './navigation';
@@ -32,7 +33,7 @@ return <div className="shell"><aside><button className="brand" onClick={()=>navi
 {active===4&&<DiagnosticsPanel/>}
 {active===5&&<><AdaptivePanel onProfile={p=>{setProfile(p);setBrief(undefined);setActive(1)}}/><details><summary>Motor local y benchmark básico</summary><RuntimePanel/><AiPanel bench/></details></>}
 {active===6&&<><VersionsPanel/><AgentPanel history/></>}
-{active===7&&<><SetupPanel/><RuntimePanel/></>}
+{active===7&&<><GameConfig/><SetupPanel/><RuntimePanel/></>}
 {active===8&&<VehiclePanel/>}
 {active===9&&<FormulaPanel onEngineer={engineer}/>}
 {active===10&&<LiveryPanel onStudio={name=>{setStudioProject(name);setActive(2)}}/>}

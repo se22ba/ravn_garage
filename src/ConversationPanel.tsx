@@ -1,4 +1,5 @@
-import {useEffect,useState} from 'react';import {invoke} from '@tauri-apps/api/core';
+import {useEffect,useState} from 'react';import {GameActions} from './GamePanel';
+import {invoke} from '@tauri-apps/api/core';
 type Note={kind:string;text:string};
 type Turn={role:string;text:string};
 type Task={path:string;instruction:string};
@@ -13,7 +14,7 @@ export function ConversationPanel({initial,profile}:{initial?:{name:string;brief
  async function prepare(request:string){await run(async()=>{clear();const p=await invoke<Plan>('conversation_plan',{name,model,context,request});setPlan(p);const grouped=new Map<string,string[]>();for(const r of p.result.plan.requirements)for(const path of r.files)grouped.set(path,[...(grouped.get(path)||[]),r.description]);setTasks(Array.from(grouped,([path,parts])=>({path,instruction:parts.join('\n')})));setDestination(name+'-setup');setStatus('Plan preparado. Todavía no modifiqué ningún archivo.')})}
  const suggestsChange=/\b(modific[aá]|cambi[aá]|cre[aá]|ajust[aá]|reduc[ií]|aument[aá]|prepar[aá]|agreg[aá]|quiero)\b/i.test(message);
  const latest=[...history].reverse().find(t=>t.role==='user')?.text||'';
- return <section className="engineer-chat" aria-busy={busy}><h2>RAVN AI · Ingeniero de pista</h2><p>Conversá, prepará cambios y aprobá una nueva versión desde este mismo espacio. Todo permanece en tu equipo.</p>
+ return <section className="engineer-chat" aria-busy={busy}><h2>RAVN AI · Ingeniero de pista</h2><p>Conversá, prepará cambios y aprobá una nueva versión desde este mismo espacio. Todo permanece en tu equipo.</p><GameActions key={name} name={name} disabled={busy}/>
  <button disabled={busy} onClick={()=>run(async()=>setProjects(await invoke<string[]>('project_list')))}>Mis vehículos</button><select disabled={busy} value={name} onChange={e=>{const n=e.target.value;clear();setName(n);setHistory([]);setNotes([]);setMessage('');if(n)run(async()=>{setHistory(await invoke<Turn[]>('conversation_history',{name:n}));setNotes(await invoke<Note[]>('memory_list',{name:n}))})}}><option value="">Elegí un vehículo</option>{projects.map(p=><option key={p}>{p}</option>)}</select>
  <select disabled={busy} value={model} onChange={e=>{clear();setModel(e.target.value)}}>{['qwen3.5:4b','qwen3.5:9b','qwen2.5-coder:7b'].map(m=><option key={m}>{m}</option>)}</select><select disabled={busy} value={context} onChange={e=>{clear();setContext(Number(e.target.value))}}>{[2048,4096,8192,16384,32768].map(c=><option key={c} value={c}>{c} tokens</option>)}</select>
  <button disabled={busy||!name} onClick={()=>run(async()=>setHistory(await invoke<Turn[]>('conversation_history',{name})))}>Actualizar conversación</button>
