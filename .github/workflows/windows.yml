@@ -15,7 +15,8 @@ jobs:
           node-version: 22
       - uses: dtolnay/rust-toolchain@stable
       - run: npm install
-      - run: npm run tauri icon -- --fit contain assets/branding/logo.png
+      - run: npm run tauri icon -- assets/branding/icon.png
+      - run: Copy-Item assets/branding/icon.ico src-tauri/icons/icon.ico -Force
       - run: npm audit --omit=dev --audit-level=high
       - run: npm test
       - run: npm run build

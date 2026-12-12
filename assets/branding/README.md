@@ -1,3 +1,7 @@
 # RAVN GARAGE — Branding
 
-Subir aquí el logo oficial. Formatos recomendados: `logo.svg` (vectorial), `logo.png` (transparente) y, opcionalmente, `icon.png` (cuadrado, 1024 × 1024). Conservar los originales.
+- `logo.png`: application branding.
+- `icon.png`: square source for Tauri icon generation.
+- `icon.ico`: official Windows executable icon, copied into Tauri resources by CI.
+
+Keep original artwork unchanged.
