@@ -41,3 +41,9 @@ pub(crate) fn stream_chat(model:&str,mut body:Value,cancel:&std::sync::atomic::A
  if done{check()?;return Ok((answer,v,first_ms,started.elapsed().as_millis() as u64))}
  }
 }
+
+pub(crate) fn require_vision(model:&str)->Result<(),String>{
+ if !matches!(model,"qwen3.5:4b"|"qwen3.5:9b"){return Err("Elegí Qwen 3.5 4B o 9B para analizar imágenes".into())}
+ let v=post("/api/show",json!({"model":model}))?;
+ if !v["capabilities"].as_array().is_some_and(|a|a.iter().any(|c|c.as_str()==Some("vision"))){return Err("El modelo instalado no declara capacidad vision. Revisá su versión en Configuración.".into())}Ok(())
+}
