@@ -1,11 +1,12 @@
-import {useState} from 'react';import {invoke} from '@tauri-apps/api/core';
+import {useEffect,useState} from 'react';import {invoke} from '@tauri-apps/api/core';
 type Note={kind:string;text:string};
 type Turn={role:string;text:string};
 type Task={path:string;instruction:string};
 type Plan={instruction:string;result:{plan:{requirements:{description:string;files:string[]}[];questions:string[]};warning:string;files_total:number;files_in_context:number}};
 type Batch={id:string;message:string;changes:{path:string;original:string|null;replacement:string;summary:string}[]};
-export function ConversationPanel(){
+export function ConversationPanel({initial}:{initial?:{name:string;brief:string}}){
  const [projects,setProjects]=useState<string[]>([]),[name,setName]=useState(''),[model,setModel]=useState('qwen3.5:4b'),[context,setContext]=useState(8192),[message,setMessage]=useState(''),[history,setHistory]=useState<Turn[]>([]),[busy,setBusy]=useState(false),[status,setStatus]=useState(''),[plan,setPlan]=useState<Plan>(),[tasks,setTasks]=useState<Task[]>([]),[batch,setBatch]=useState<Batch>(),[destination,setDestination]=useState(''),[questionsReviewed,setQuestionsReviewed]=useState(false),[notes,setNotes]=useState<Note[]>([]),[note,setNote]=useState(''),[kind,setKind]=useState('goal');
+ useEffect(()=>{if(initial){setName(initial.name);setMessage(initial.brief);setProjects([initial.name]);void run(async()=>{setProjects(await invoke<string[]>('project_list'));setHistory(await invoke<Turn[]>('conversation_history',{name:initial.name}));setNotes(await invoke<Note[]>('memory_list',{name:initial.name}))})}},[initial]);
  async function run(fn:()=>Promise<void>){setBusy(true);setStatus('');try{await fn()}catch(e){setStatus(String(e))}finally{setBusy(false)}}
  function clear(){setPlan(undefined);setTasks([]);setBatch(undefined);setQuestionsReviewed(false)}
  async function send(){await run(async()=>{clear();setHistory(await invoke<Turn[]>('conversation_send',{name,model,context,message}));setMessage('')})}
