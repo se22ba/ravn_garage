@@ -22,7 +22,7 @@ fn prepare(name:String,bytes:&[u8])->Result<Picture,String>{
  let mut reader=image::ImageReader::with_format(Cursor::new(bytes),format);
  let mut limits=image::Limits::default();limits.max_image_width=Some(8192);limits.max_image_height=Some(8192);limits.max_alloc=Some(128*1024*1024);reader.limits(limits);
  let decoded=reader.decode().map_err(|e|e.to_string())?;
- let rgb=decoded.resize(1280,1280,image::imageops::FilterType::Triangle).to_rgb8();
+ let rgb=if dims.0>1280||dims.1>1280{decoded.resize(1280,1280,image::imageops::FilterType::Triangle).to_rgb8()}else{decoded.to_rgb8()};
  let (width,height)=rgb.dimensions();let mut jpeg=Vec::new();
  image::codecs::jpeg::JpegEncoder::new_with_quality(&mut jpeg,82).encode_image(&rgb).map_err(|e|e.to_string())?;
  let p=Picture{name,jpeg:STANDARD.encode(jpeg),width,height};validate(&p)?;Ok(p)
@@ -38,3 +38,5 @@ fn prepare(name:String,bytes:&[u8])->Result<Picture,String>{
  #[cfg(not(windows))]{Err("Selector disponible en Windows".into())}
 }
 #[cfg(test)]mod tests{use super::*;#[test]fn normalizes_image(){let im=image::RgbImage::from_pixel(32,24,image::Rgb([1,2,3]));let mut buf=Cursor::new(Vec::new());image::DynamicImage::ImageRgb8(im).write_to(&mut buf,image::ImageFormat::Png).unwrap();let p=prepare("test.png".into(),buf.get_ref()).unwrap();assert_eq!((p.width,p.height),(32,24));assert!(validate(&p).is_ok());assert!(prepare("bad.png".into(),b"bad").is_err());}}
+
+#[cfg(test)]mod resize_regression{use super::*;#[test]fn large_image_downscales_preserving_aspect(){let im=image::RgbImage::from_pixel(1600,800,image::Rgb([40,50,60]));let mut buf=Cursor::new(Vec::new());image::DynamicImage::ImageRgb8(im).write_to(&mut buf,image::ImageFormat::Png).unwrap();let p=prepare("large.png".into(),buf.get_ref()).unwrap();assert_eq!((p.width,p.height),(1280,640));assert!(validate(&p).is_ok());}}
