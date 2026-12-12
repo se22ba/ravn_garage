@@ -1,0 +1,1 @@
+export function recommendedMatrix(names:string[],vram:number|null,context:number){const limit=vram===null||vram<7000?2048:Math.min(context,8192);const smaller=limit>=4096?limit/2:limit;const ordered=['qwen3.5:4b','qwen3.5:9b','qwen2.5-coder:7b'].filter(n=>names.includes(n));return ordered.flatMap(model=>[...new Set([smaller,limit])].map(context=>({model,context}))).slice(0,6)}

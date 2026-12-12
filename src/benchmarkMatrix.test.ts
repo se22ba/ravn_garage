@@ -1,0 +1,2 @@
+import {describe,it,expect} from 'vitest';import {recommendedMatrix} from './benchmarkMatrix';
+describe('automatic matrix',()=>{it('uses installed models only',()=>expect(recommendedMatrix(['qwen3.5:9b'],16384,8192)).toEqual([{model:'qwen3.5:9b',context:4096},{model:'qwen3.5:9b',context:8192}]));it('limits unknown hardware',()=>expect(recommendedMatrix(['qwen3.5:4b'],null,8192)).toEqual([{model:'qwen3.5:4b',context:2048}]));it('handles no models',()=>expect(recommendedMatrix([],8192,4096)).toEqual([]))});

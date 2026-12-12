@@ -29,7 +29,7 @@ const HOST:&str="127.0.0.1:11439";
 }
 pub(crate) fn stop_locked(g:&mut Option<crate::job::OwnedChild>)->Result<String,String>{if let Some(c)=g.as_mut(){if c.try_wait().map_err(|e|e.to_string())?.is_none(){c.kill().map_err(|e|e.to_string())?;}c.wait().map_err(|e|e.to_string())?;}*g=None;Ok("Proceso propio detenido; cierre de job solicitado. VRAM aún no verificada".into())}
 pub fn stop(state:&Runtime)->Result<String,String>{let mut g=state.0.lock().map_err(|_|"Runtime bloqueado")?;stop_locked(&mut g)}
-#[tauri::command] pub fn runtime_stop(state:tauri::State<'_,Runtime>)->Result<String,String>{stop(&state)}
+#[tauri::command] pub fn runtime_stop(state:tauri::State<'_,Runtime>)->Result<String,String>{let mut g=state.0.try_lock().map_err(|_|"La IA está ocupada. Terminá la operación antes de detenerla.")?;stop_locked(&mut g)}
 #[tauri::command] pub fn runtime_status(state:tauri::State<'_,Runtime>)->Result<String,String>{let mut g=state.0.lock().map_err(|_|"Runtime bloqueado")?;if let Some(c)=g.as_mut(){if c.try_wait().map_err(|e|e.to_string())?.is_none(){return Ok("Proceso propio activo".into())}}Ok("Detenido".into())}
 
 #[tauri::command]pub fn runtime_status_ui(state:tauri::State<'_,Runtime>)->Result<String,String>{let mut g=match state.0.try_lock(){Ok(g)=>g,Err(std::sync::TryLockError::WouldBlock)=>return Ok("Motor ocupado".into()),Err(_)=>return Err("Runtime bloqueado".into())};if let Some(c)=g.as_mut(){if c.try_wait().map_err(|e|e.to_string())?.is_none(){return Ok("Proceso propio activo".into())}}Ok("Detenido".into())}
