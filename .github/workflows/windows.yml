@@ -22,11 +22,65 @@ jobs:
       - run: npm run build
       - run: cargo test --manifest-path src-tauri/Cargo.toml
       - run: npm run tauri build -- --no-bundle
+      - name: Prepare portable Windows distribution
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $package = 'portable'
+          $output = 'release-assets'
+          New-Item -ItemType Directory -Path $package,$output | Out-Null
+          Copy-Item src-tauri/target/release/ravn-garage.exe "$package/ravn-garage.exe"
+          Copy-Item docs/PRIMEROS-PASOS.md "$package/PRIMEROS-PASOS.md"
+          Copy-Item docs/PORTABLE-QUICKSTART.txt "$package/PRIMEROS-PASOS.txt"
+          Copy-Item docs/qa-acceptance.md "$package/qa-acceptance.md"
+          @(
+            'RAVN GARAGE - PRE-ALPHA'
+            "Build: $env:GITHUB_RUN_NUMBER"
+            "Attempt: $env:GITHUB_RUN_ATTEMPT"
+            "Commit: $env:GITHUB_SHA"
+            'Platform: Windows x64'
+            'Unsigned development build. Functional acceptance pending.'
+          ) | Set-Content "$package/VERSION.txt" -Encoding utf8
+          $number = $env:GITHUB_RUN_NUMBER.PadLeft(3, '0')
+          $zip = "RAVN-GARAGE-Windows-x64-$number.zip"
+          Compress-Archive -Path "$package/*" -DestinationPath "$output/$zip" -CompressionLevel Optimal
+          $hash = (Get-FileHash "$output/$zip" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $zip" | Set-Content "$output/$zip.sha256" -Encoding ascii
       - uses: actions/upload-artifact@v4
         with:
           name: ravn-garage-windows-dev
-          path: |
-            src-tauri/target/release/ravn-garage.exe
-            docs/PORTABLE-QUICKSTART.txt
-            docs/qa-acceptance.md
+          path: portable/*
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ravn-garage-release-assets
+          path: release-assets/*
+          if-no-files-found: error
+  publish:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ravn-garage-release-assets
+          path: release-assets
+      - name: Verify package and publish pre-release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          printf -v number '%03d' "$GITHUB_RUN_NUMBER"
+          zip="RAVN-GARAGE-Windows-x64-$number.zip"
+          tag="qa-$number"
+          cd release-assets
+          sha256sum --check "$zip.sha256"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $tag already exists; refusing to overwrite published artifacts."
+            exit 1
+          fi
+          notes=$(printf 'PRE-ALPHA: compilación de desarrollo sin firma digital. Validación funcional pendiente.\n\nCommit: %s\n\nDescargá el ZIP de Assets (no Source code), extraelo y leé PRIMEROS-PASOS.md. El SHA-256 del ZIP se adjunta por separado.\n\nNo reemplaces ni borres tu carpeta ravn-garage-data.\n\nCI: %s/%s/actions/runs/%s' "$GITHUB_SHA" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")
+          gh release create "$tag" "$zip" "$zip.sha256" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "RAVN GARAGE QA-$number | PRE-ALPHA" --notes "$notes" --prerelease --latest=false

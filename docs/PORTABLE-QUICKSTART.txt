@@ -1,3 +1,11 @@
-RAVN GARAGE — Windows x64 development build
-Extract the artifact to a writable folder. Run ravn-garage.exe. Microsoft Edge WebView2 Runtime must be installed.
-Open Configuración. Obtain official portable Windows x64 ZIPs for Ollama and Blender and independent vendor SHA-256 checksums. Blender must support COLLADA for DAE conversion. Verify and install from the GUI. Detect hardware, start AI, download the proposed model and run Bench. Use trusted mods. Stop AI before playing. Development build, not validated on target PCs.
+RAVN GARAGE - PRE-ALPHA - Windows x64
+1. Abrí https://github.com/se22ba/ravn_garage/releases y descargá el ZIP de Windows de Assets, no Source code.
+2. Extraé todo a una carpeta propia con permisos de escritura. Abrí ravn-garage.exe. Requiere Microsoft Edge WebView2 Runtime.
+3. Configuración: detectá el equipo, autorizá e instalá Ollama. Activá ROCm únicamente para AMD.
+4. Descargá un modelo compatible y ejecutá Bench. Revisá el resultado antes de elegir el perfil.
+5. Blender es opcional; instalalo desde Configuración si necesitás conversiones.
+6. Garage: importá una copia de un mod de confianza. Probá primero el ingeniero en modo consulta y revisá las propuestas antes de aplicar cambios.
+7. Para actualizar: cerrá Garage, respaldá ravn-garage-data y reemplazá solamente el ejecutable. No borres tus datos.
+8. Consultá PRIMEROS-PASOS.md para instrucciones completas.
+Este ejecutable de desarrollo no está firmado. Si Windows lo bloquea, informá el error; mantené activadas las protecciones.
+No es una versión estable. La validación funcional y física en BeamNG permanece pendiente.
