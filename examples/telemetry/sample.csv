@@ -1,0 +1,5 @@
+time_s,speed_kmh,rpm,throttle_pct,brake_pct,steering_pct,gear
+0,0,900,0,0,0,1
+0.1,2,1100,30,0,0,1
+0.2,5,1500,40,0,0,1
+0.3,9,2000,60,0,0,1
