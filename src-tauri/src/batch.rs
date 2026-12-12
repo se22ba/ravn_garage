@@ -4,8 +4,8 @@ use serde_json::json;
 use std::{fs,path::{Path,PathBuf},sync::Mutex,collections::HashSet};
 use tauri::Manager;
 #[derive(Clone,Deserialize,Serialize)]pub struct Task{path:String,instruction:String}
-#[derive(Clone,Serialize)]struct Change{path:String,original:Option<String>,replacement:String,summary:String}
-#[derive(Clone)]struct Batch{id:String,project:String,changes:Vec<Change>}
+#[derive(Clone,Serialize,Deserialize)]struct Change{path:String,original:Option<String>,replacement:String,summary:String}
+#[derive(Clone,Serialize,Deserialize)]struct Batch{id:String,project:String,changes:Vec<Change>}
 #[derive(Default)]pub struct BatchPending(Mutex<Option<Batch>>);
 fn stamp()->Result<String,String>{Ok(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_err(|e|e.to_string())?.as_nanos().to_string())}
 fn target(root:&Path,path:&str)->Result<PathBuf,String>{
@@ -33,19 +33,24 @@ fn validate_tasks(tasks:&[Task])->Result<(),String>{if tasks.is_empty()||tasks.l
  }}
  if changes.is_empty(){return Err("No se propusieron cambios".into())}
  let id=stamp()?;let batch=Batch{id:id.clone(),project:name,changes};let response=json!({"id":id,"changes":batch.changes,"message":"Preparé los cambios. Revisalos antes de crear una versión de trabajo; todavía no modifiqué el vehículo."});
- *app.state::<BatchPending>().0.lock().map_err(|_|"Propuesta bloqueada")?=Some(batch);Ok(response)
+ let pending=app.state::<BatchPending>();let mut guard=pending.0.lock().map_err(|_|"Propuesta bloqueada")?;crate::storage::record(&batch_dir(&batch.project)?,&SavedBatch{batch:Some(batch.clone())})?;*guard=Some(batch);Ok(response)
  }).await.map_err(|e|e.to_string())?
 }
 #[tauri::command]pub async fn batch_apply(app:tauri::AppHandle,id:String,destination:String)->Result<String,String>{tauri::async_runtime::spawn_blocking(move||{
  let lock=app.state::<ProjectLock>();let _g=lock.0.lock().map_err(|_|"Proyecto bloqueado")?;
- let pending=app.state::<BatchPending>();let mut guard=pending.0.lock().map_err(|_|"Propuesta bloqueada")?;let batch=guard.as_ref().filter(|b|b.id==id).ok_or("Propuesta vencida")?.clone();
+ let pending=app.state::<BatchPending>();let mut guard=pending.0.lock().map_err(|_|"Propuesta bloqueada")?;let batch=guard.as_ref().filter(|b|b.id==id).ok_or("Propuesta vencida; recuperala desde el taller")?.clone();
  let root=projects::project(&batch.project)?;let base=projects::base()?;let dest=base.join(projects::id(&destination)?);if dest.exists(){return Err("Elegí un nombre nuevo para conservar el original".into())}
  for c in &batch.changes{if read(&root,&c.path)?!=c.original{return Err(format!("El archivo cambió: {}",c.path))}agent::check_text(&c.path,&c.replacement)?;}
  let checkpoint=crate::versions::checkpoint(&batch.project,"Antes de lote IA")?;
  let stage=base.join(format!(".batch-{}",stamp()?));if stage.exists(){return Err("Área temporal ocupada".into())}
  let result=(||{let mut budget=2*1024*1024*1024;projects::copy_tree(&root,&stage,&mut budget,0)?;
  for c in &batch.changes{let p=target(&stage,&c.path)?;if read(&stage,&c.path)?!=c.original{return Err("La copia no coincide con la propuesta".into())}fs::create_dir_all(p.parent().ok_or("Ruta inválida")?).map_err(|e|e.to_string())?;if c.original.is_none(){use std::io::Write;let mut f=fs::OpenOptions::new().create_new(true).write(true).open(&p).map_err(|e|e.to_string())?;f.write_all(c.replacement.as_bytes()).map_err(|e|e.to_string())?;}else{fs::write(&p,&c.replacement).map_err(|e|e.to_string())?;}}
- fs::rename(&stage,&dest).map_err(|e|e.to_string())?;Ok::<(),String>(())})();if result.is_err(){let _=fs::remove_dir_all(&stage);}result?;let count=batch.changes.len();*guard=None;
- let note=match crate::conversation::applied(&destination,&batch.project,&checkpoint,&batch.changes.iter().map(|c|c.path.clone()).collect::<Vec<_>>()){Ok(())=>String::new(),Err(e)=>format!(" No se pudo registrar el cambio en la conversación: {e}")};Ok(format!("¡Listo! Apliqué {count} cambios en {destination}. El original sigue intacto y guardé la copia {checkpoint}. Probalo en BeamNG y contame cómo se comporta; todavía no verificamos su física.{note}"))
+ fs::rename(&stage,&dest).map_err(|e|e.to_string())?;Ok::<(),String>(())})();if result.is_err(){let _=fs::remove_dir_all(&stage);}result?;let count=batch.changes.len();*guard=None;let persisted=crate::storage::record(&batch_dir(&batch.project)?,&SavedBatch{batch:None});
+ let mut note=match crate::conversation::applied(&destination,&batch.project,&checkpoint,&batch.changes.iter().map(|c|c.path.clone()).collect::<Vec<_>>()){Ok(())=>String::new(),Err(e)=>format!(" No se pudo registrar el cambio en la conversación: {e}")};if let Err(e)=persisted{note.push_str(&format!(" No se pudo marcar la propuesta como aplicada: {e}"));}Ok(format!("¡Listo! Apliqué {count} cambios en {destination}. El original sigue intacto y guardé la copia {checkpoint}. Probalo en BeamNG y contame cómo se comporta; todavía no verificamos su física.{note}"))
  }).await.map_err(|e|e.to_string())?}
 #[cfg(test)]mod tests{use super::*;#[test]fn task_guard(){assert!(validate_tasks(&[Task{path:"../escape.json".into(),instruction:"x".into()}]).is_err());assert!(validate_tasks(&[Task{path:"vehicles/car/new.jbeam".into(),instruction:"crear".into()}]).is_ok());assert!(validate_tasks(&[Task{path:"a.json".into(),instruction:"x".into()},Task{path:"A.JSON".into(),instruction:"y".into()}]).is_err());}}
+
+#[derive(Serialize,Deserialize)]struct SavedBatch{batch:Option<Batch>}
+fn batch_dir(name:&str)->Result<PathBuf,String>{projects::id(name)?;let p=crate::storage::folder("pending-batches")?.join(name);fs::create_dir_all(&p).map_err(|e|e.to_string())?;if !projects::plain(&p)?.is_dir(){return Err("Carpeta inválida".into())}Ok(p)}
+#[tauri::command]pub fn batch_recover(lock:tauri::State<'_,ProjectLock>,pending:tauri::State<'_,BatchPending>,name:String)->Result<Option<serde_json::Value>,String>{let _g=lock.0.lock().map_err(|_|"Proyecto bloqueado")?;let root=projects::project(&name)?;let mut guard=pending.0.lock().map_err(|_|"Propuesta bloqueada")?;let paths=crate::storage::records(&batch_dir(&name)?)?;let Some(p)=paths.first()else{return Ok(None)};let saved:SavedBatch=crate::storage::read(p,4*1024*1024)?;let Some(b)=saved.batch else{return Ok(None)};if b.project!=name||b.changes.is_empty()||b.changes.len()>8{return Err("Propuesta inválida".into())}for c in &b.changes{if read(&root,&c.path)?!=c.original{return Err("La propuesta guardada ya no coincide con el vehículo".into())}agent::check_text(&c.path,&c.replacement)?;}let response=json!({"id":b.id,"changes":b.changes,"message":"Recuperé tu propuesta pendiente. Revisala antes de aplicar."});*guard=Some(b);Ok(Some(response))}
+#[tauri::command]pub fn batch_discard(pending:tauri::State<'_,BatchPending>,name:String)->Result<(),String>{let mut guard=pending.0.lock().map_err(|_|"Propuesta bloqueada")?;crate::storage::record(&batch_dir(&name)?,&SavedBatch{batch:None})?;if guard.as_ref().is_some_and(|b|b.project==name){*guard=None}Ok(())}
