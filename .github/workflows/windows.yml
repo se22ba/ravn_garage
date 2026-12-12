@@ -62,11 +62,17 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/download-artifact@v4
         with:
           name: ravn-garage-release-assets
           path: release-assets
+      - name: Attest portable ZIP build provenance
+        uses: actions/attest-build-provenance@v3
+        with:
+          subject-path: release-assets/*.zip
       - name: Verify package and publish pre-release
         shell: bash
         env:
@@ -78,9 +84,10 @@ jobs:
           tag="qa-$number"
           cd release-assets
           sha256sum --check "$zip.sha256"
+          gh attestation verify "$zip" --repo "$GITHUB_REPOSITORY"
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Release $tag already exists; refusing to overwrite published artifacts."
             exit 1
           fi
-          notes=$(printf 'PRE-ALPHA: compilación de desarrollo sin firma digital. Validación funcional pendiente.\n\nCommit: %s\n\nDescargá el ZIP de Assets (no Source code), extraelo y leé PRIMEROS-PASOS.md. El SHA-256 del ZIP se adjunta por separado.\n\nNo reemplaces ni borres tu carpeta ravn-garage-data.\n\nCI: %s/%s/actions/runs/%s' "$GITHUB_SHA" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")
+          notes=$(printf 'PRE-ALPHA: compilación de desarrollo sin firma digital. Validación funcional pendiente.\n\nCommit: %s\n\nDescargá el ZIP de Assets (no Source code), extraelo y leé PRIMEROS-PASOS.md. El SHA-256 del ZIP se adjunta por separado. Procedencia verificable mediante gh attestation verify con este repositorio.\n\nNo reemplaces ni borres tu carpeta ravn-garage-data.\n\nCI: %s/%s/actions/runs/%s' "$GITHUB_SHA" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")
           gh release create "$tag" "$zip" "$zip.sha256" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "RAVN GARAGE QA-$number | PRE-ALPHA" --notes "$notes" --prerelease --latest=false

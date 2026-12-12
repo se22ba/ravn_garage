@@ -79,3 +79,6 @@ Descargá también el archivo .sha256 de la misma release. En PowerShell ejecut�
 Get-FileHash ".\RAVN-GARAGE-Windows-x64-NNN.zip" -Algorithm SHA256
 ```
 Reemplazá NNN por el número de compilación y compará el resultado completo con el archivo .sha256. Si difiere, no ejecutes el contenido. El checksum verifica integridad; no reemplaza una firma digital.
+
+## Verificar procedencia (compilaciones QA-050 en adelante)
+Además del SHA-256, las publicaciones nuevas requieren una atestación de GitHub. Con GitHub CLI instalado, desde la carpeta del ZIP ejecutá `gh attestation verify RAVN-GARAGE-Windows-x64-NNN.zip --repo se22ba/ravn_garage`, reemplazando NNN por el número de compilación. La consulta puede requerir Internet y autenticación en GitHub CLI. La descarga pública no requiere instalar GitHub CLI. Esta verificación no equivale a una firma Authenticode ni evita un bloqueo de Windows. No desactives protecciones.
