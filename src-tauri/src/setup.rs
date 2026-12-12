@@ -32,6 +32,7 @@ fn packages(amd:bool)->Vec<Package>{let mut p=vec![BASE_PACKAGE];if amd{p.push(A
 #[tauri::command]pub fn setup_packages(amd:bool)->Vec<Package>{packages(amd)}
 #[derive(Clone,Serialize,Default)]pub struct Progress{phase:String,downloaded:u64,total:u64}
 #[derive(Default)]pub struct InstallState{pub progress:std::sync::Mutex<Progress>,gate:std::sync::Mutex<()>}
+pub(crate) fn installing(state:&InstallState)->bool{state.gate.try_lock().is_err()}
 fn report(app:&tauri::AppHandle,phase:&str,downloaded:u64,total:u64){if let Ok(mut p)=app.state::<InstallState>().progress.lock(){*p=Progress{phase:phase.into(),downloaded,total}}}
 #[tauri::command]pub fn setup_progress(state:tauri::State<'_,InstallState>)->Result<Progress,String>{Ok(state.progress.lock().map_err(|_|"Progreso bloqueado")?.clone())}
 fn official_host(u:&reqwest::Url)->bool{u.scheme()=="https"&&u.username().is_empty()&&u.password().is_none()&&u.port_or_known_default()==Some(443)&&matches!(u.host_str(),Some("github.com"|"release-assets.githubusercontent.com"|"objects.githubusercontent.com"))}

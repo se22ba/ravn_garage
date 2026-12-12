@@ -1,10 +1,11 @@
+import {useVehicleSelection} from './WorkshopContext';
 import {PathField} from './PathField';
 import {useEffect,useRef,useState} from 'react';import {invoke} from '@tauri-apps/api/core';
 type Material={path:string;name:string;map_to:string|null;definition:unknown};type Inventory={textures:string[];materials:Material[];warnings:string[]};
-export function LiveryPanel({onStudio}:{onStudio:(name:string)=>void}){const [projects,setProjects]=useState<string[]>([]),[name,setName]=useState(''),[data,setData]=useState<Inventory>(),[path,setPath]=useState(''),[url,setUrl]=useState(''),[query,setQuery]=useState(''),[source,setSource]=useState(''),[destination,setDestination]=useState(''),[created,setCreated]=useState(''),[busy,setBusy]=useState(false),[status,setStatus]=useState('');const objectUrl=useRef('');const generation=useRef(0);
+export function LiveryPanel({onStudio}:{onStudio:(name:string)=>void}){const [projects,setProjects]=useState<string[]>([]),[name,setName]=useVehicleSelection(),[data,setData]=useState<Inventory>(),[path,setPath]=useState(''),[url,setUrl]=useState(''),[query,setQuery]=useState(''),[source,setSource]=useState(''),[destination,setDestination]=useState(''),[created,setCreated]=useState(''),[busy,setBusy]=useState(false),[status,setStatus]=useState('');const objectUrl=useRef('');const generation=useRef(0);
 function clear(){generation.current++;if(objectUrl.current)URL.revokeObjectURL(objectUrl.current);objectUrl.current='';setUrl('')}
 useEffect(()=>()=>{generation.current++;if(objectUrl.current)URL.revokeObjectURL(objectUrl.current)},[]);
-useEffect(()=>{void run(async()=>setProjects(await invoke<string[]>('project_list')))},[]);
+useEffect(()=>{void run(async()=>{setProjects(await invoke<string[]>('project_list'));if(name)setDestination(name.slice(0,55)+'-livery')})},[]);
 async function run(fn:()=>Promise<void>){setBusy(true);setStatus('');try{await fn()}catch(e){setStatus(String(e))}finally{setBusy(false)}}
 const previewable=/\.(png|jpe?g|webp)$/i.test(path);
 async function preview(){clear();const epoch=generation.current;const bytes=Uint8Array.from(await invoke<number[]>('preview_asset',{name,path}));if(epoch!==generation.current)return;const mime=/\.png$/i.test(path)?'image/png':/\.webp$/i.test(path)?'image/webp':'image/jpeg';objectUrl.current=URL.createObjectURL(new Blob([bytes],{type:mime}));setUrl(objectUrl.current)}
