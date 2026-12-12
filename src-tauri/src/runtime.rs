@@ -1,16 +1,17 @@
 use serde::Serialize;
 use std::{path::{Path,PathBuf},process::{Command,Stdio},sync::Mutex};
 #[derive(Default)] pub struct Runtime(pub Mutex<Option<crate::job::OwnedChild>>);
-#[derive(Serialize)] pub struct Hardware { pub cpu:String,pub ram_bytes:Option<u64>,pub gpu:String,pub vram_mib:Option<u64>,pub recommended_model:String,pub context:u32 }
+#[derive(Serialize)] pub struct Hardware { pub cpu:String,pub ram_bytes:Option<u64>,pub gpu:String,pub vram_mib:Option<u64>,pub recommended_model:String,pub context:u32,pub gpu_vendor:String,pub gpu_source:String,pub adapters:Vec<crate::gpu::Adapter> }
 fn output(cmd:&str,args:&[&str])->Option<String>{let mut c=Command::new(cmd);c.args(args);#[cfg(windows)]{use std::os::windows::process::CommandExt;c.creation_flags(0x08000000);}let o=c.output().ok()?;if !o.status.success(){return None}Some(String::from_utf8_lossy(&o.stdout).trim().to_string())}
 #[tauri::command] pub async fn hardware()->Hardware{tauri::async_runtime::spawn_blocking(||{
  let cpu=std::env::var("PROCESSOR_IDENTIFIER").unwrap_or_else(|_|std::env::consts::ARCH.into());
  let ram=output("powershell.exe",&["-NoProfile","-NonInteractive","-Command","(Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory"]).and_then(|s|s.parse().ok());
- let gpu=output("nvidia-smi",&["--query-gpu=name,memory.total","--format=csv,noheader,nounits"]).unwrap_or_default();
- let best=gpu.lines().filter_map(|l|{let (n,m)=l.rsplit_once(',')?;Some((n.trim().to_string(),m.trim().parse::<u64>().ok()?))}).max_by_key(|x|x.1);
- let (name,vram)=best.map(|(n,m)|(n,Some(m))).unwrap_or(("GPU NVIDIA no detectada".into(),None));
- let (model,context)=match vram{Some(m) if m>=11000=>("qwen3.5:9b",8192),Some(m) if m>=7000=>("qwen3.5:4b",4096),_=>("qwen3.5:4b",2048)};
- Hardware{cpu,ram_bytes:ram,gpu:name,vram_mib:vram,recommended_model:model.into(),context}
+ let mut adapters=crate::gpu::adapters();
+ if adapters.is_empty(){let raw=output("nvidia-smi",&["--query-gpu=name,memory.total","--format=csv,noheader,nounits"]).unwrap_or_default();adapters=raw.lines().filter_map(|l|{let(n,m)=l.rsplit_once(',')?;Some(crate::gpu::Adapter{name:n.trim().into(),vendor:"NVIDIA".into(),vram_mib:Some(m.trim().parse().ok()?),source:"nvidia-smi".into()})}).collect();}
+ if adapters.is_empty(){if let Some(raw)=output("powershell.exe",&["-NoProfile","-NonInteractive","-Command","Get-CimInstance Win32_VideoController | Select-Object -ExpandProperty Name"]){adapters=raw.lines().filter(|n|!n.trim().is_empty()).map(|n|{let u=n.to_ascii_lowercase();let vendor=if u.contains("amd")||u.contains("radeon"){"AMD"}else if u.contains("nvidia"){"NVIDIA"}else if u.contains("intel"){"Intel"}else{"Otro"};crate::gpu::Adapter{name:n.trim().into(),vendor:vendor.into(),vram_mib:None,source:"WMI (solo nombre)".into()}}).collect();}}
+ let (name,vram,vendor,source)=crate::gpu::best(&adapters).map(|a|(a.name.clone(),a.vram_mib,a.vendor.clone(),a.source.clone())).unwrap_or(("GPU no detectada".into(),None,"Desconocido".into(),"Sin datos".into()));
+ let (model,context)=crate::gpu::profile(vram);
+ Hardware{cpu,ram_bytes:ram,gpu:name,vram_mib:vram,recommended_model:model.into(),context,gpu_vendor:vendor,gpu_source:source,adapters}
  }).await.expect("hardware worker")}
 pub(crate) fn root()->Result<PathBuf,String>{let exe=std::env::current_exe().map_err(|e|e.to_string())?;Ok(super::workspace(exe.parent().ok_or("Sin carpeta")?))}
 fn binary(root:&Path)->PathBuf{root.join("runtime").join("ollama").join("ollama.exe")}
