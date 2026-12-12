@@ -1,0 +1,2 @@
+# GARAGE-005B
+ZIP import into staging with relative-path checks, duplicate detection, special file rejection and decompressed byte cap. Empty project creation and duplication are supported. Duplicate preserves internal BeamNG identifiers; not a distinct in-game variant yet. Native picker, export, automatic multi-file edits and real mod tests pending. External filesystem races remain outside guarantees.
