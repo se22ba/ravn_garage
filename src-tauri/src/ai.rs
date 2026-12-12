@@ -2,7 +2,7 @@ use crate::runtime::Runtime;
 use serde_json::{json,Value};
 use std::time::Duration;
 const BASE:&str="http://127.0.0.1:11439";
-pub(crate) fn profile(model:&str,context:u32)->Result<(),String>{if !matches!(model,"qwen3.5:9b"|"qwen3.5:4b"|"qwen2.5-coder:7b")||!matches!(context,2048|4096|8192){return Err("Perfil no permitido".into())}Ok(())}
+pub(crate) fn profile(model:&str,context:u32)->Result<(),String>{if !matches!(model,"qwen3.5:9b"|"qwen3.5:4b"|"qwen2.5-coder:7b")||!matches!(context,2048|4096|8192|16384|32768){return Err("Perfil no permitido".into())}Ok(())}
 fn client()->Result<reqwest::blocking::Client,String>{reqwest::blocking::Client::builder().no_proxy().redirect(reqwest::redirect::Policy::none()).timeout(Duration::from_secs(600)).build().map_err(|e|e.to_string())}
 pub(crate) fn post(path:&str,body:Value)->Result<Value,String>{client()?.post(format!("{BASE}{path}")).json(&body).send().map_err(|e|e.to_string())?.error_for_status().map_err(|e|e.to_string())?.json().map_err(|e|e.to_string())}
 pub(crate) fn owned(runtime:&Runtime)->Result<std::sync::MutexGuard<'_,Option<std::process::Child>>,String>{let mut g=runtime.0.lock().map_err(|_|"Runtime bloqueado")?;if let Some(c)=g.as_mut(){if c.try_wait().map_err(|e|e.to_string())?.is_none(){return Ok(g)}}Err("Primero iniciá el motor propio".into())}
