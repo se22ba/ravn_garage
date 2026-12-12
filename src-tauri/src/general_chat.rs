@@ -9,7 +9,7 @@ struct Active<'a>{state:&'a Generation}
 impl Drop for Active<'_>{fn drop(&mut self){if let Ok(mut a)=self.state.active.lock(){*a=None}}}
 #[tauri::command]pub fn general_chat_cancel(state:tauri::State<'_,Generation>,request_id:String)->Result<bool,String>{let a=state.active.lock().map_err(|_|"Generación bloqueada")?;if let Some((id,flag))=a.as_ref(){if id==&request_id{flag.store(true,Ordering::SeqCst);return Ok(true)}}Ok(false)}
 #[derive(Default)]pub struct ChatLock(Mutex<()>);
-#[derive(Clone,Serialize,Deserialize)]pub struct Message{role:String,content:String,#[serde(default,skip_serializing_if="Vec::is_empty")] attachments:Vec<Attachment>,attachments:vec![]}
+#[derive(Clone,Serialize,Deserialize)]pub struct Message{role:String,content:String,#[serde(default,skip_serializing_if="Vec::is_empty")] attachments:Vec<Attachment>}
 #[derive(Clone,Serialize,Deserialize)]pub struct Attachment{name:String,content:String}
 #[derive(Clone,Serialize,Deserialize)]pub struct Chat{id:String,title:String,messages:Vec<Message>,#[serde(default,skip_serializing_if="Option::is_none")] parent:Option<Branch>}
 #[derive(Clone,Serialize,Deserialize)]struct Branch{chat_id:String,message_index:usize}
