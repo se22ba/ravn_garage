@@ -10,6 +10,7 @@ mod archive;
 mod planner;
 mod batch;
 mod conversation;
+mod evidence;
 mod memory;
 mod blender;
 mod engineering;
