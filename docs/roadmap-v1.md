@@ -38,3 +38,6 @@ Discover actual mod capabilities and parameter conventions before editing. Do no
 ## Release gates
 
 Every code increment must pass Windows CI before proceeding. V1 requires all listed capabilities in an explicitly supported scope plus real acceptance tests; unsupported operations must be reported clearly, not fabricated. Hardware, dependency security, crash recovery, lifecycle, accuracy and performance are release gates. No paid dependencies or services without explicit authorization.
+
+## Conversational acceptance
+Friendly Spanish track-engineer interaction, context-aware questions before ambiguous changes, grounded summaries after confirmed execution, relevant driving feedback prompts (understeer/oversteer, corner phase, conditions), persistent project conversation and no invented results. Conversation and execution are separate responsibilities.
