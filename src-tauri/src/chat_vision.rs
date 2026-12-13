@@ -13,10 +13,10 @@ pub(crate) fn validate(p:&Picture)->Result<(),String>{
  let (w,h)=reader.into_dimensions().map_err(|e|e.to_string())?;
  if (w,h)!=(p.width,p.height){return Err("Dimensiones inconsistentes".into())}Ok(())
 }
-fn prepare(name:String,bytes:&[u8])->Result<Picture,String>{
+pub(crate) fn prepare(name:String,bytes:&[u8])->Result<Picture,String>{
  if bytes.len() as u64>MAX_INPUT{return Err("Imagen superior a 8 MiB".into())}
  let format=image::guess_format(bytes).map_err(|e|e.to_string())?;
- if !matches!(format,image::ImageFormat::Png|image::ImageFormat::Jpeg|image::ImageFormat::WebP){return Err("Formato no compatible".into())}
+ if !matches!(format,image::ImageFormat::Png|image::ImageFormat::Jpeg|image::ImageFormat::WebP|image::ImageFormat::Dds){return Err("Formato no compatible".into())}
  let dims=image::ImageReader::with_format(Cursor::new(bytes),format).into_dimensions().map_err(|e|e.to_string())?;
  if dims.0==0||dims.1==0||dims.0>8192||dims.1>8192||u64::from(dims.0)*u64::from(dims.1)>20_000_000{return Err("Imagen superior al límite de dimensiones".into())}
  let mut reader=image::ImageReader::with_format(Cursor::new(bytes),format);
@@ -29,7 +29,7 @@ fn prepare(name:String,bytes:&[u8])->Result<Picture,String>{
 }
 #[tauri::command]pub async fn general_chat_picture()->Result<Option<Picture>,String>{
  #[cfg(windows)]{tauri::async_runtime::spawn_blocking(||{
- let Some(p)=rfd::FileDialog::new().set_title("Seleccionar imagen para RAVN CHAT").add_filter("Imagen",&["png","jpg","jpeg","webp"]).pick_file()else{return Ok(None)};
+ let Some(p)=rfd::FileDialog::new().set_title("Seleccionar imagen para RAVN CHAT").add_filter("Imagen",&["png","jpg","jpeg","webp","dds"]).pick_file()else{return Ok(None)};
  let name=p.file_name().and_then(|s|s.to_str()).ok_or("Nombre inválido")?.to_owned();
  let m=projects::plain(&p)?;if !m.is_file()||m.len()>MAX_INPUT{return Err("Imagen inválida o superior a 8 MiB".into())}
  let mut bytes=Vec::new();std::fs::File::open(p).map_err(|e|e.to_string())?.take(MAX_INPUT+1).read_to_end(&mut bytes).map_err(|e|e.to_string())?;

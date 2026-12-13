@@ -72,4 +72,21 @@ fn retrieve<R:Read+Seek>(z:&mut zip::ZipArchive<R>,rows:&[Entry],query:&str)->Re
  let name=path.file_name().and_then(|s|s.to_str()).ok_or("Nombre inválido")?.to_owned();let mut z=open(&path)?;let rows=catalog(&mut z)?;let content=retrieve(&mut z,&rows,&query)?;let a=Attachment{name,content};crate::general_chat::validate_attachments(std::slice::from_ref(&a))?;Ok(a)
  }).await.map_err(|e|e.to_string())?
 }
+#[derive(Serialize)]pub struct AssetList{paths:Vec<String>,omitted:usize}
+#[tauri::command]pub async fn chat_zip_assets(app:tauri::AppHandle,token:String)->Result<AssetList,String>{
+ use tauri::Manager;tauri::async_runtime::spawn_blocking(move||{let state=app.state::<ZipSessions>();let path=state.0.lock().map_err(|_|"Sesiones ZIP bloqueadas")?.get(&token).cloned().ok_or("Volvé a adjuntar el ZIP")?;
+ let mut z=open(&path)?;let rows=catalog(&mut z)?;let mut paths=rows.into_iter().filter(|e|matches!(e.ext.as_str(),"dae"|"dds"|"png"|"jpg"|"jpeg"|"webp")).map(|e|e.name).collect::<Vec<_>>();paths.sort();let omitted=paths.len().saturating_sub(2000);paths.truncate(2000);Ok(AssetList{paths,omitted})
+ }).await.map_err(|e|e.to_string())?
+}
+#[derive(Serialize)]pub struct AssetEvidence{attachment:Option<Attachment>,picture:Option<crate::chat_vision::Picture>}
+#[tauri::command]pub async fn chat_zip_asset(app:tauri::AppHandle,token:String,entry:String)->Result<AssetEvidence,String>{
+ use tauri::Manager;tauri::async_runtime::spawn_blocking(move||{let state=app.state::<ZipSessions>();let path=state.0.lock().map_err(|_|"Sesiones ZIP bloqueadas")?.get(&token).cloned().ok_or("Volvé a adjuntar el ZIP")?;
+ let mut z=open(&path)?;let rows=catalog(&mut z)?;let e=rows.iter().find(|e|e.name==entry).ok_or("Recurso no encontrado")?;
+ let max=match e.ext.as_str(){"dae"=>crate::chat_dae::MAX,"dds"|"png"|"jpg"|"jpeg"|"webp"=>8*1024*1024,_=>return Err("Recurso no compatible".into())};
+ if e.size>max{return Err("Recurso supera límite de tamaño".into())}
+ let mut data=vec![];let mut raw=z.by_index(e.index).map_err(|e|e.to_string())?;(&mut raw).take(max+1).read_to_end(&mut data).map_err(|e|e.to_string())?;if data.len() as u64!=e.size{return Err("Tamaño inconsistente".into())}
+ let name=std::path::Path::new(&e.name).file_name().and_then(|s|s.to_str()).ok_or("Nombre inválido")?.to_owned();
+ if e.ext=="dae"{let a=Attachment{name,content:format!("Ruta interna ZIP: {}\n{}",e.name,crate::chat_dae::summarize(&data)?)};crate::general_chat::validate_attachments(std::slice::from_ref(&a))?;Ok(AssetEvidence{attachment:Some(a),picture:None})}else{Ok(AssetEvidence{attachment:None,picture:Some(crate::chat_vision::prepare(name,&data)?)})}
+ }).await.map_err(|e|e.to_string())?
+}
 #[cfg(test)]mod tests{use super::*;use std::io::{Cursor,Write};fn fixture(path:&str)->zip::ZipArchive<Cursor<Vec<u8>>>{let mut w=zip::ZipWriter::new(Cursor::new(vec![]));w.start_file(path,zip::write::SimpleFileOptions::default()).unwrap();w.write_all(b"{\n engine torque 350\n}").unwrap();zip::ZipArchive::new(w.finish().unwrap()).unwrap()}#[test]fn zip_evidence(){let mut z=fixture("vehicles/car/engine.jbeam");let rows=catalog(&mut z).unwrap();let s=retrieve(&mut z,&rows,"motor torque").unwrap();assert!(s.contains("engine torque 350"));assert!(s.contains("vehicles/car/engine.jbeam"));assert!(catalog(&mut fixture("../escape.json")).is_err());}}
