@@ -37,7 +37,7 @@ Desde Configuración, autorizá Descargar e instalar Blender. Se usa una versió
 
 ## 5. Usar el taller
 ### Taller IA
-Elegí el vehículo en la columna izquierda y escribí abajo. El historial corresponde a ese vehículo. Enter envía y Shift + Enter agrega una línea. Los ajustes técnicos y las opciones del proyecto están plegados. Para editar, usá Preparar cambios y aprobá la propuesta antes de crear una versión.
+Elegí el vehículo en la columna izquierda y escribí abajo. El historial corresponde a ese vehículo. Enter envía y Shift + Enter agrega una línea. Los ajustes técnicos y las opciones del proyecto están plegados. Para editar, elegí el modo Modificar vehículo y escribí qué querés cambiar. RAVN prepara el plan y la propuesta automáticamente si no hay dudas ni archivos pendientes. Si los hay, revisalos antes de continuar. Compará los archivos Antes y Después, elegí el nombre de la nueva versión y aprobá únicamente cuando estés conforme. El original no se modifica. El modo Consultar es de solo lectura.
 Seleccioná el vehículo y usá el perfil de IA recomendado. Probá primero:
 > Analizá el motor de este vehículo. Indicame qué parámetros encontraste y en qué archivos. No modifiques nada todavía.
 
