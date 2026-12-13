@@ -17,3 +17,5 @@ main{min-width:0;padding:0 clamp(20px,3vw,42px) 48px;max-width:1720px;width:100%
 .general-chat .chat-metric-row{display:contents}.general-chat details dl{grid-template-columns:minmax(120px,1fr) minmax(0,1fr)}
 
 .chat-vision{margin:8px 0}.chat-vision img{display:block;max-width:100%;max-height:280px;object-fit:contain;border-radius:8px}.chat-vision figcaption{font-size:12px;color:var(--muted)}
+
+.primary-nav{margin:0 0 18px}.primary-nav button{font-size:14px;padding:12px 10px}.advanced-nav{border:0;border-top:1px solid var(--line);background:none;padding:14px 0;margin:8px 0}.advanced-nav summary{font-size:12px;color:var(--muted);padding:0 6px 10px}.advanced-nav .nav-group{margin:0}.advanced-nav button{font-size:12px;padding:8px 10px}.compact-title{margin:22px 0 12px}.compact-title h1{font-size:26px;letter-spacing:-.5px}

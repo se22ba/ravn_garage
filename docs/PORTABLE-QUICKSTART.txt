@@ -1,10 +1,10 @@
-RAVN GARAGE - PRE-ALPHA - Windows x64
+RAVN GARAGE - ESTABILIZACIÓN PRE-BETA - Windows x64
 1. Abrí https://github.com/se22ba/ravn_garage/releases y descargá el ZIP de Windows de Assets, no Source code.
 2. Extraé todo a una carpeta propia con permisos de escritura. Abrí ravn-garage.exe. Requiere Microsoft Edge WebView2 Runtime.
 3. Configuración: detectá el equipo, autorizá e instalá Ollama. Activá ROCm únicamente para AMD.
-4. Descargá un modelo compatible y ejecutá Bench. Revisá el resultado antes de elegir el perfil.
+4. Descargá un modelo compatible y ejecutá Bench en Herramientas avanzadas. Revisá el resultado antes de elegir el perfil.
 5. Blender es opcional; instalalo desde Configuración si necesitás conversiones.
-6. Garage: importá una copia de un mod de confianza. Probá primero el ingeniero en modo consulta y revisá las propuestas antes de aplicar cambios.
+6. Mis vehículos: importá un mod, elegilo y pulsá Conversar con IA. También podés abrir Ver en 3D o Diagnóstico. RAVN CHAT es para consultas generales. Revisá propuestas antes de aprobarlas.
 7. Para actualizar: cerrá Garage, respaldá ravn-garage-data y reemplazá solamente el ejecutable. No borres tus datos.
 8. Consultá PRIMEROS-PASOS.md para instrucciones completas.
 Este ejecutable de desarrollo no está firmado. Si Windows lo bloquea, informá el error; mantené activadas las protecciones.
