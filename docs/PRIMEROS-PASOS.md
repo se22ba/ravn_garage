@@ -1,8 +1,10 @@
 # RAVN GARAGE — Primeros pasos
-**Windows x64 · Estabilización PRE-BETA · BeamNG.drive**
+**Windows x64 · Candidata a aceptación PRE-BETA · BeamNG.drive**
+
+Si ya tenés Garage instalado, empezá por la sección 6 (actualización). Si es tu primera vez, seguí los pasos 1 y 2. No hace falta configurar Blender, Bench ni las herramientas avanzadas para una primera conversación.
 
 ## Lo esencial
-RAVN reemplaza el chat externo para trabajar con tus mods: elegí un vehículo, conversá con la IA local y revisá las propuestas antes de crear otra versión. El menú principal tiene cuatro accesos: Mis vehículos, Taller IA, RAVN CHAT y Configuración. El resto está en Herramientas avanzadas. Desde Mis vehículos podés abrir directamente el chat, el visor 3D y Diagnóstico.
+RAVN busca reducir la dependencia de chats externos para trabajar con tus mods: elegí un vehículo, conversá con la IA local y revisá las propuestas antes de crear otra versión. El menú principal tiene cuatro accesos: Mis vehículos, Taller IA, RAVN CHAT y Configuración. El resto está en Herramientas avanzadas. Desde Mis vehículos podés abrir directamente el chat, el visor 3D y Diagnóstico.
 
 RAVN GARAGE es un taller virtual para explorar y modificar copias de vehículos de BeamNG.drive con inteligencia artificial local. No requiere una suscripción de IA. Esta versión es experimental: que compile no significa que todas sus funciones estén validadas.
 
@@ -23,7 +25,7 @@ El ejecutable de desarrollo no está firmado. Windows puede bloquearlo por Smart
 - Autorizá la descarga oficial y pulsá Descargar e instalar Ollama. La aplicación verifica los paquetes antes de extraerlos.
 - Cuando el motor esté disponible, descargá primero un modelo compatible. No es obligatorio descargar los tres.
 - Como punto de partida, Qwen 2.5 Coder 7B es un candidato razonable para edición de archivos; Qwen 3.5 4B es una alternativa más pequeña. Qwen 3.5 9B requiere más recursos. El mejor perfil depende del resultado real en tu PC.
-- Abrí Herramientas avanzadas → Bench y pulsá Evaluar modelos. Podés ver el progreso y cancelar después de la prueba actual. Solo un benchmark completo con un candidato aprobado selecciona automáticamente un perfil.
+- Opcional: abrí Herramientas avanzadas → Bench y pulsá Evaluar modelos. Podés ver el progreso y cancelar después de la prueba actual. Solo un benchmark completo con un candidato aprobado selecciona automáticamente un perfil.
 - La detección de GPU no garantiza aceleración. Revisá los resultados de memoria y velocidad.
 
 ### Selección automática de IA
@@ -39,6 +41,16 @@ Desde Configuración, autorizá Descargar e instalar Blender. Se usa una versió
 - Para jugar con una versión exportada, configurá la ruta del ejecutable de BeamNG y su carpeta de mods en las opciones de juego. Verificá que las rutas correspondan a tu instalación. Podés probar la publicación en una carpeta de pruebas independiente.
 
 ## 5. Usar el taller
+
+| Quiero... | Dónde entro |
+|---|---|
+| Consultar o editar mi mod | Mis vehículos → Conversar con IA |
+| Ver el vehículo y sus piezas | Mis vehículos → Ver en 3D |
+| Revisar archivos antes de exportar | Mis vehículos → Diagnóstico |
+| Conversar sobre cualquier tema | RAVN CHAT |
+| Instalar modelos o configurar el juego | Configuración |
+
+Empezá con Consultar. Solo cambiá a Modificar vehículo si realmente querés crear una versión nueva.
 ### Taller IA
 Elegí el vehículo en la columna izquierda y escribí abajo. El historial corresponde a ese vehículo. Enter envía y Shift + Enter agrega una línea. Los ajustes técnicos y las opciones del proyecto están plegados. Para editar, elegí el modo Modificar vehículo y escribí qué querés cambiar. RAVN prepara el plan y la propuesta automáticamente si no hay dudas ni archivos pendientes. Si los hay, revisalos antes de continuar. Compará los archivos Antes y Después, elegí el nombre de la nueva versión y aprobá únicamente cuando estés conforme. El original no se modifica. El modo Consultar es de solo lectura. Para diagnosticar un fallo del juego, cerrá BeamNG, volvé al Taller IA y elegí + Adjuntar → Log de BeamNG. Si configuraste la carpeta mods del juego, el selector intenta abrir su carpeta superior; confirmá beamng.log. RAVN lee hasta los últimos 256 KiB, prepara un extracto de hasta 12 KB priorizando errores, avisos y líneas recientes, y propone una consulta. Revisá el extracto y enviá. Puede incluir errores ajenos al vehículo activo, y no sustituye revisar el log completo. No modifica el log ni lo envía a servicios externos. En + Adjuntar podés elegir texto, código, logs, PDF textual, DOCX o una imagen compatible. Pedile, por ejemplo, «Revisá este beamng.log y explicame qué error puede afectar al mod» o «¿Qué se observa en esta captura?». Hasta tres archivos de texto (24 KB cada uno, 48 KB total, sujeto al contexto); PDF/DOCX hasta 8 MiB, PDF hasta 30 páginas, sin OCR. Las imágenes requieren Qwen 3.5 instalado y al menos 8192 tokens. En Taller IA solo se conservan los nombres de adjuntos en el historial; para volver a analizarlos, adjuntalos otra vez. Los adjuntos se usan únicamente en Consultar, no directamente en las propuestas de modificación. Video: en + Adjuntar elegí Video corto (MP4/WebM/MOV compatible con el decodificador de Windows, hasta 100 MiB y 120 segundos). RAVN extrae cuatro fotogramas distribuidos y los presenta en un mosaico con tiempos. Revisá la imagen antes de enviar. No analiza audio ni movimiento continuo. Requiere Qwen 3.5 y al menos 8192 tokens; sustituye la imagen adjunta anterior. Ejemplo: «Compará los fotogramas y explicá qué se observa en cada momento; no inventes velocidades ni causas».
 Seleccioná el vehículo y usá el perfil de IA recomendado. Probá primero:
@@ -69,9 +81,16 @@ No hace falta aprender comandos especiales. Escribí como lo harías en Claude. 
 | Suspensión | Proponé ajustes para reducir el rebote. No inventes parámetros que no estén en los archivos. |
 | Código | Explicame el script Lua disponible e indicame qué habría que probar en BeamNG. |
 | Validación | Revisá qué cambios propondrías y qué pruebas tengo que hacer antes de exportar. |
+| Vehículo que no aparece | Revisá la estructura del mod y las referencias JBeam/PC disponibles. ¿Qué podría impedir que aparezca en el selector del juego? Separá evidencia de hipótesis. |
+| Potencia objetivo | Quiero llegar a 350 CV. Revisá si hay evidencia suficiente de las curvas de torque y RPM. Proponé cambios sin garantizar esa potencia hasta medirla en el juego. |
+| Log adjunto | Identificá los errores recientes de beamng.log. Citá las líneas del extracto y diferenciá los errores del mod de los del juego. |
+| Captura adjunta | Describí el defecto visible en la carrocería. Decime qué referencias de mallas conviene verificar y por qué. |
+| Video adjunto | Compará los cuatro fotogramas con sus tiempos. Indicá qué cambios se ven; no deduzcas velocidad ni audio. |
+| Cambios acotados | En modo Modificar vehículo, proponé una edición puntual de un valor existente. Conservá el resto del archivo y mostrame el antes y después. |
 
 En **RAVN CHAT**, el historial de conversaciones está a la izquierda y el mensaje abajo. Usá Nueva conversación para empezar de cero. El menú + Adjuntar permite elegir archivo, imagen o video corto; Ajustes de IA conserva los controles técnicos. Independiente del vehículo, podés conversar, estudiar, programar, adjuntar texto/código, PDF con capa textual, DOCX y una imagen compatible con Qwen 3.5. Para probar: «Explicame este código», «Resumí el documento adjunto y citá sus páginas», «¿Qué error aparece en esta captura?». Revisá los adjuntos antes de enviar. La búsqueda online es opcional (Wikipedia o SearXNG propio); requiere confirmación explícita. RAVN CHAT no edita tu mod ni tiene acceso automático al proyecto.
 
+### Qué no hace todavía
 **Todavía pendiente:** ensamblaje visual fiel (materiales y dependencias), selección de piezas vinculada al agente, análisis de video continuo y audio, adjuntos directos en propuestas de modificación y detección automática de todas las instalaciones de BeamNG. No hace falta probar esas funciones todavía. El visor actual es aproximado y los DAE por encima del límite no cargan. No confundas una recomendación del modelo con una comprobación dentro del juego.
 
 ## 6. Actualizar sin perder tus proyectos
@@ -94,7 +113,10 @@ Al lado del ejecutable se crea `ravn-garage-data`. Esta carpeta contiene modelos
 | Sonido extraño | Verificá duración, RPM de referencia y tipo de muestra. |
 | No se puede exportar | Revisá errores y advertencias de Diagnóstico. |
 
-## 8. Reportar un problema
+## 8. Prueba de aceptación y reporte de problemas
+Para la primera prueba no hace falta usar todos los módulos. Primero verificá que puedas abrir un mod, conversar, preparar una modificación acotada, visualizarlo y probar una copia en el juego. Registrá PASS, FAIL o NO PROBADO. Un fallo no se resuelve marcándolo como aprobado. El checklist detallado está en `ACEPTACION-BETA.md` en el repositorio.
+
+
 Incluí el número de compilación y commit de VERSION.txt, versión de Windows, GPU, RAM, modelo IA, contexto, módulo, pasos para reproducir y mensaje exacto. No publiques datos personales, archivos de terceros sin permiso ni credenciales.
 
 ## Verificar el ZIP (opcional)

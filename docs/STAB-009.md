@@ -1,0 +1,2 @@
+# STAB-009 — User guide and acceptance gate
+Build 74 verified success. Consolidate portable quickstart and full guide, distinguish initial setup from upgrade, make benchmark optional, document automatic profiles and add prompts for missing mods, target power, logs, images, video and scoped edits. Add explicit acceptance checklist with all cases NOT TESTED. No runtime changes. No claim of beta release or physical validation. Expected build 75; STAB-010 requires actual Windows and BeamNG tests.
