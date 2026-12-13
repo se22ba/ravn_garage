@@ -45,8 +45,8 @@ La IA usa evidencia parcial extraída de archivos locales. Puede equivocarse o c
 
 Ejemplo: aumentar el torque un 10 % sin modificar el limitador ni la transmisión. Las ediciones puntuales de JBeam existentes tienen límites de tamaño y cantidad y no admiten todos los cambios estructurales.
 
-### Vista 3D (en transición)
-Desde Mis vehículos pulsá Ver en 3D. Por ahora elegí un archivo DAE, OBJ o GLB y pulsá Visualizar modelo. Si las texturas dan problemas, probá Solo geometría. Blender permite conversiones adicionales. Si existe una configuración PC, podés probar el ensamblaje aproximado. No reproduce exactamente las ruedas, materiales ni deformaciones del juego.
+### Vista 3D
+Desde Mis vehículos pulsá Ver en 3D. Elegí una versión del auto: si existe una sola configuración o default.pc, RAVN intenta abrirla automáticamente; si hay varias, elegí una. Resuelve las piezas locales y sus defaults de slots cuando están declarados. Podés aislar mallas, girar y acercarte. Si falta una pieza, revisá los avisos del ensamblaje. Los DAE individuales se admiten hasta 80 MiB, con 128 MiB acumulados por ensamblaje. La vista ensamblada usa materiales neutros y no reproduce exactamente las ruedas, posiciones dinámicas, dependencias externas ni física del juego. La carga manual y Blender quedan en opciones avanzadas.
 
 ### Motor y sonido (opcional, en Herramientas avanzadas)
 Seleccioná una muestra WAV, OGG o MP3, opcionalmente una segunda muestra de altas RPM. Prepará las muestras, ajustá sus RPM de referencia, encendé el motor y mové el acelerador. Empezá con volumen bajo. Es una aproximación por bucles y cambios de tono, no el motor sonoro de BeamNG. Apagalo al terminar.
@@ -69,7 +69,7 @@ No hace falta aprender comandos especiales. Escribí como lo harías en Claude. 
 
 En **RAVN CHAT**, el historial de conversaciones está a la izquierda y el mensaje abajo. Usá Nueva conversación para empezar de cero. El menú + Adjuntar permite elegir archivo o imagen; Ajustes de IA conserva los controles técnicos. Independiente del vehículo, podés conversar, estudiar, programar, adjuntar texto/código, PDF con capa textual, DOCX y una imagen compatible con Qwen 3.5. Para probar: «Explicame este código», «Resumí el documento adjunto y citá sus páginas», «¿Qué error aparece en esta captura?». Revisá los adjuntos antes de enviar. La búsqueda online es opcional (Wikipedia o SearXNG propio); requiere confirmación explícita. RAVN CHAT no edita tu mod ni tiene acceso automático al proyecto.
 
-**Todavía pendiente:** ensamblaje automático completo, selección de piezas vinculada al agente, video, adjuntos integrados en Taller IA y lectura automática de logs de BeamNG. No hace falta probar esas funciones todavía. El visor actual es aproximado y algunos DAE grandes no cargan. No confundas una recomendación del modelo con una comprobación dentro del juego.
+**Todavía pendiente:** ensamblaje visual fiel (materiales y dependencias), selección de piezas vinculada al agente, video, adjuntos integrados en Taller IA y lectura automática de logs de BeamNG. No hace falta probar esas funciones todavía. El visor actual es aproximado y los DAE por encima del límite no cargan. No confundas una recomendación del modelo con una comprobación dentro del juego.
 
 ## 6. Actualizar sin perder tus proyectos
 Al lado del ejecutable se crea `ravn-garage-data`. Esta carpeta contiene modelos, herramientas, proyectos, conversaciones y versiones.
