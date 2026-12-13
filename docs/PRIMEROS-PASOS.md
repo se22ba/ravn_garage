@@ -26,6 +26,9 @@ El ejecutable de desarrollo no está firmado. Windows puede bloquearlo por Smart
 - Abrí Herramientas avanzadas → Bench y pulsá Evaluar modelos. Podés ver el progreso y cancelar después de la prueba actual. Solo un benchmark completo con un candidato aprobado selecciona automáticamente un perfil.
 - La detección de GPU no garantiza aceleración. Revisá los resultados de memoria y velocidad.
 
+### Selección automática de IA
+Ambos chats usan selección automática por defecto. RAVN considera los modelos descargados, la VRAM dedicada detectada, el perfil guardado por Bench (preferente para trabajo técnico) y el tamaño aproximado de la consulta y adjuntos. Para visión solo selecciona Qwen 3.5. En Ajustes de IA podés desactivar la selección automática y elegir modelo/contexto manualmente. No descarga modelos sin autorización. El contexto calculado es una estimación; no mide VRAM libre ni garantiza que el modelo quepa en GPU. Si falla por memoria o contexto, reducí los adjuntos o ajustá manualmente. Las propuestas conservan el perfil elegido al planificarlas.
+
 ## 3. Blender (opcional)
 Desde Configuración, autorizá Descargar e instalar Blender. Se usa una versión portable con soporte COLLADA y se verifica el ZIP contra el checksum del proveedor. No es obligatorio para empezar a usar Garage ni para todos los DAE. Si falla la descarga o verificación, informá el error; no uses paquetes de origen desconocido.
 
