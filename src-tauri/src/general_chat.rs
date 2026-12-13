@@ -10,7 +10,7 @@ impl Drop for Active<'_>{fn drop(&mut self){if let Ok(mut a)=self.state.active.l
 #[tauri::command]pub fn general_chat_cancel(state:tauri::State<'_,Generation>,request_id:String)->Result<bool,String>{let a=state.active.lock().map_err(|_|"Generación bloqueada")?;if let Some((id,flag))=a.as_ref(){if id==&request_id{flag.store(true,Ordering::SeqCst);return Ok(true)}}Ok(false)}
 #[derive(Default)]pub struct ChatLock(Mutex<()>);
 #[derive(Clone,Serialize,Deserialize)]pub struct Message{role:String,content:String,#[serde(default,skip_serializing_if="Vec::is_empty")] attachments:Vec<Attachment>,#[serde(default,skip_serializing_if="Option::is_none")] picture:Option<Picture>}
-#[derive(Clone,Serialize,Deserialize)]pub struct Attachment{name:String,content:String}
+#[derive(Clone,Serialize,Deserialize)]pub struct Attachment{pub name:String,pub content:String}
 #[derive(Clone,Serialize,Deserialize)]pub struct Chat{id:String,title:String,messages:Vec<Message>,#[serde(default,skip_serializing_if="Option::is_none")] parent:Option<Branch>}
 #[derive(Clone,Serialize,Deserialize)]struct Branch{chat_id:String,message_index:usize}
 #[derive(Serialize)]pub struct Summary{id:String,title:String,turns:usize}
@@ -60,7 +60,7 @@ const EXTENSIONS:&[&str]=&["txt","md","csv","json","xml","yaml","yml","toml","in
 fn valid_name(name:&str)->bool{
  !name.is_empty()&&name.len()<=255&&crate::projects::safe_relative(name).is_ok()&&!name.contains('/')&&std::path::Path::new(name).extension().and_then(|s|s.to_str()).is_some_and(|s|EXTENSIONS.contains(&s.to_ascii_lowercase().as_str()))
 }
-fn validate_attachments(files:&[Attachment])->Result<(),String>{
+pub(crate) fn validate_attachments(files:&[Attachment])->Result<(),String>{
  if files.len()>3{return Err("Máximo 3 archivos por consulta".into())}
  let mut total=0usize;
  for f in files{if !valid_name(&f.name)||f.content.len()>24000||f.content.contains('\0'){return Err("Adjunto inválido o superior a 24 KB; solo texto UTF-8".into())}total+=f.content.len();}
