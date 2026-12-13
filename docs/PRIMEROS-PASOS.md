@@ -37,6 +37,7 @@ Desde Configuración, autorizá Descargar e instalar Blender. Se usa una versió
 
 ## 5. Usar el taller
 ### Taller IA
+Elegí el vehículo en la columna izquierda y escribí abajo. El historial corresponde a ese vehículo. Enter envía y Shift + Enter agrega una línea. Los ajustes técnicos y las opciones del proyecto están plegados. Para editar, usá Preparar cambios y aprobá la propuesta antes de crear una versión.
 Seleccioná el vehículo y usá el perfil de IA recomendado. Probá primero:
 > Analizá el motor de este vehículo. Indicame qué parámetros encontraste y en qué archivos. No modifiques nada todavía.
 
@@ -66,7 +67,7 @@ No hace falta aprender comandos especiales. Escribí como lo harías en Claude. 
 | Código | Explicame el script Lua disponible e indicame qué habría que probar en BeamNG. |
 | Validación | Revisá qué cambios propondrías y qué pruebas tengo que hacer antes de exportar. |
 
-En **RAVN CHAT**, independiente del vehículo, podés conversar, estudiar, programar, adjuntar texto/código, PDF con capa textual, DOCX y una imagen compatible con Qwen 3.5. Para probar: «Explicame este código», «Resumí el documento adjunto y citá sus páginas», «¿Qué error aparece en esta captura?». Revisá los adjuntos antes de enviar. La búsqueda online es opcional (Wikipedia o SearXNG propio); requiere confirmación explícita. RAVN CHAT no edita tu mod ni tiene acceso automático al proyecto.
+En **RAVN CHAT**, el historial de conversaciones está a la izquierda y el mensaje abajo. Usá Nueva conversación para empezar de cero. El menú + Adjuntar permite elegir archivo o imagen; Ajustes de IA conserva los controles técnicos. Independiente del vehículo, podés conversar, estudiar, programar, adjuntar texto/código, PDF con capa textual, DOCX y una imagen compatible con Qwen 3.5. Para probar: «Explicame este código», «Resumí el documento adjunto y citá sus páginas», «¿Qué error aparece en esta captura?». Revisá los adjuntos antes de enviar. La búsqueda online es opcional (Wikipedia o SearXNG propio); requiere confirmación explícita. RAVN CHAT no edita tu mod ni tiene acceso automático al proyecto.
 
 **Todavía pendiente:** ensamblaje automático completo, selección de piezas vinculada al agente, video, adjuntos integrados en Taller IA y lectura automática de logs de BeamNG. No hace falta probar esas funciones todavía. El visor actual es aproximado y algunos DAE grandes no cargan. No confundas una recomendación del modelo con una comprobación dentro del juego.
 
