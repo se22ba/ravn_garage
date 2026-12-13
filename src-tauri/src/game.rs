@@ -33,6 +33,29 @@ pub fn ensure_ai_allowed()->Result<(),String>{if GAME_MODE.load(Ordering::SeqCst
 fn idle_stop(rt:&Runtime)->Result<(),String>{let mut g=rt.0.try_lock().map_err(|_|"La IA está trabajando. Esperá a que termine; no se iniciará el juego".to_string())?;runtime::stop_locked(&mut g)?;Ok(())}
 fn enter(app:&tauri::AppHandle)->Result<(),String>{let rt=app.state::<Runtime>();let blender=app.state::<BlenderLock>();let _b=blender.0.try_lock().map_err(|_|"Esperá a que termine la conversión 3D")?;GAME_MODE.store(true,Ordering::SeqCst);if let Err(e)=idle_stop(&rt){GAME_MODE.store(false,Ordering::SeqCst);return Err(e)}Ok(())}
 #[tauri::command]pub async fn game_mode(app:tauri::AppHandle)->Result<String,String>{tauri::async_runtime::spawn_blocking(move||{let bridge=app.state::<Bridge>();let _g=bridge.gate.try_lock().map_err(|_|"Game Bridge ocupado")?;enter(&app)?;Ok("Modo juego activado. IA detenida; progreso conservado. VRAM pendiente de medición.".into())}).await.map_err(|e|e.to_string())?}
+#[tauri::command]pub async fn game_stop(app:tauri::AppHandle)->Result<String,String>{
+ tauri::async_runtime::spawn_blocking(move||{
+ let bridge=app.state::<Bridge>();let _g=bridge.gate.try_lock().map_err(|_|"Game Bridge ocupado")?;
+ let mut child=bridge.child.lock().map_err(|_|"Lanzamiento bloqueado")?;
+ if let Some(c)=child.as_mut(){
+ if c.try_wait().map_err(|e|e.to_string())?.is_none(){
+ #[cfg(windows)]{
+ let system=std::env::var_os("SystemRoot").ok_or("SystemRoot no disponible")?;
+ let exe=PathBuf::from(system).join("System32").join("taskkill.exe");
+ let pid=c.id().to_string();
+ let mut cmd=Command::new(exe);cmd.args(["/PID",&pid,"/T"]).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
+ {use std::os::windows::process::CommandExt;cmd.creation_flags(0x08000000);}
+ let status=cmd.status().map_err(|e|e.to_string())?;
+ if !status.success(){return Err("Windows no pudo solicitar el cierre. Cerrá el juego o launcher manualmente; no se forzó su terminación.".into())}
+ }
+ #[cfg(not(windows))]{return Err("Cierre disponible en Windows".into())}
+ }
+ }
+ if child.as_mut().is_some_and(|c|c.try_wait().is_ok_and(|s|s.is_some())){*child=None;}
+ if running()?{return Ok("Cierre solicitado si había un proceso propio activo. BeamNG sigue detectado; cerralo manualmente si permanece abierto. IA bloqueada.".into())}
+ Ok("BeamNG no detectado. Pulsá Volver al taller para habilitar IA.".into())
+ }).await.map_err(|e|e.to_string())?
+}
 #[tauri::command]pub fn game_workshop(bridge:tauri::State<'_,Bridge>)->Result<String,String>{let _g=bridge.gate.try_lock().map_err(|_|"Game Bridge ocupado")?;if running()?{return Err("Cerrá BeamNG antes de volver al taller".into())}let mut child=bridge.child.lock().map_err(|_|"Lanzamiento bloqueado")?;if let Some(c)=child.as_mut(){if c.try_wait().map_err(|e|e.to_string())?.is_none(){return Err("El ejecutable lanzado todavía está activo".into())}}*child=None;GAME_MODE.store(false,Ordering::SeqCst);Ok("Taller habilitado. La IA no se inició automáticamente.".into())}
 fn publish(app:&tauri::AppHandle,name:&str,accept_warnings:bool,mods:&Path)->Result<PathBuf,String>{
  if running()?{return Err("Cerrá BeamNG antes de publicar".into())}let lock=app.state::<ProjectLock>();let _p=lock.0.lock().map_err(|_|"Proyecto bloqueado")?;let root=projects::project(name)?;projects::id(name)?;let id=stamp()?;let dest=mods.join(format!("ravn-{name}-{id}.zip"));let stage=mods.join(format!(".ravn-{id}.pending"));let file=fs::OpenOptions::new().create_new(true).read(true).write(true).open(&stage).map_err(|e|e.to_string())?;

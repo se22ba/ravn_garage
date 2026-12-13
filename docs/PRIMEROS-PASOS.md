@@ -67,7 +67,7 @@ Desde Mis vehículos pulsá Ver en 3D. Elegí una versión del auto: si existe u
 Seleccioná una muestra WAV, OGG o MP3, opcionalmente una segunda muestra de altas RPM. Prepará las muestras, ajustá sus RPM de referencia, encendé el motor y mové el acelerador. Empezá con volumen bajo. Es una aproximación por bucles y cambios de tono, no el motor sonoro de BeamNG. Apagalo al terminar.
 
 ### Validación y juego
-Revisá Diagnóstico antes de exportar o publicar. Los errores estructurales bloquean la exportación; las advertencias requieren revisión. No confundas una validación de estructura con una prueba física. Usá el modo juego para liberar la IA y probá cada cambio en BeamNG. Evitá instalar simultáneamente variantes que compartan los mismos identificadores internos.
+Revisá Diagnóstico antes de exportar o publicar. Los errores estructurales bloquean la exportación; las advertencias requieren revisión. No confundas una validación de estructura con una prueba física. Usá el modo juego para liberar la IA y probá cada cambio en BeamNG. Guardá tu progreso y pulsá Cerrar juego / launcher para solicitar el cierre del proceso iniciado por RAVN y su árbol, sin forzar la terminación. Si el proceso original ya terminó y el juego permanece abierto, cerralo manualmente. Luego pulsá Volver al taller. Evitá instalar simultáneamente variantes que compartan los mismos identificadores internos.
 
 ## Prompts para probar
 No hace falta aprender comandos especiales. Escribí como lo harías en Claude. En Taller IA, primero elegí el vehículo. Pedí evidencia y una propuesta antes de aplicar cambios.
