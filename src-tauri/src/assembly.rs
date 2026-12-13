@@ -3,7 +3,7 @@ use serde::Serialize;
 use serde_json::Value;
 use std::{collections::{BTreeMap,BTreeSet},fs};
 use tauri::Manager;
-#[derive(Serialize,Default)]pub struct Assembly{config:String,parts:Vec<String>,meshes:Vec<String>,assets:Vec<String>,warnings:Vec<String>}
+#[derive(Serialize,Default)]pub struct Assembly{config:String,parts:Vec<String>,meshes:Vec<String>,mesh_parts:BTreeMap<String,Vec<String>>,assets:Vec<String>,warnings:Vec<String>}
 fn scope(path:&str)->String{let mut it=path.split('/');match(it.next(),it.next()){(Some("vehicles"),Some(v))=>format!("vehicles/{v}/"),_=>String::new()}}
 fn select_meshes(config:&Value,defs:&BTreeMap<String,Vec<Value>>,out:&mut Assembly){
  let mut selected=BTreeSet::new();
@@ -56,7 +56,7 @@ fn select_meshes(config:&Value,defs:&BTreeMap<String,Vec<Value>>,out:&mut Assemb
      let Some(col)=rows.first().and_then(Value::as_array).and_then(|r|r.iter().position(|v|v.as_str()==Some("mesh"))) else {continue};
      for row in rows.iter().skip(1).filter_map(Value::as_array){
       if let Some(mesh)=row.get(col).and_then(Value::as_str){
-       if !mesh.is_empty()&&!mesh.starts_with('$'){meshes.insert(mesh.to_owned());}
+       if !mesh.is_empty()&&!mesh.starts_with('$'){meshes.insert(mesh.to_owned());let owners=out.mesh_parts.entry(mesh.to_owned()).or_default();if !owners.contains(&part){owners.push(part.clone());}}
       }
      }
     }
@@ -85,4 +85,4 @@ fn select_meshes(config:&Value,defs:&BTreeMap<String,Vec<Value>>,out:&mut Assemb
 }
 #[cfg(test)]mod tests{use super::*;use serde_json::json;#[test]fn selected_only(){let mut defs=BTreeMap::new();defs.insert("a".into(),vec![json!({"flexbodies":[["mesh","[group]:","nonFlexMaterials"],["body",["x"]],{"x":1}],"props":[["func","mesh"],["steering","wheel"]]})]);defs.insert("b".into(),vec![json!({"flexbodies":[["mesh"],["other"]]})]);let mut out=Assembly::default();select_meshes(&json!({"mainPartName":"a","parts":{"engine":"","missing":"c"}}),&defs,&mut out);assert_eq!(out.meshes,vec!["body","wheel"]);assert_eq!(out.warnings.len(),1);}}
 
-#[cfg(test)]mod slot_tests{use super::*;use serde_json::json;#[test]fn defaults_and_explicit_empty(){let mut defs=BTreeMap::new();defs.insert("root".into(),vec![json!({"slots":[["type","default","description"],["engine","stock","Engine"],["extra","optional","Extra"]]})]);defs.insert("stock".into(),vec![json!({"flexbodies":[["mesh"],["engine_mesh"]],"slots":[["type","default"],["cycle","root"]]})]);defs.insert("optional".into(),vec![json!({"flexbodies":[["mesh"],["extra_mesh"]]})]);let mut out=Assembly::default();select_meshes(&json!({"mainPartName":"root","parts":{"extra":""}}),&defs,&mut out);assert_eq!(out.meshes,vec!["engine_mesh"]);assert_eq!(out.parts,vec!["root","stock"]);}}
+#[cfg(test)]mod slot_tests{use super::*;use serde_json::json;#[test]fn defaults_and_explicit_empty(){let mut defs=BTreeMap::new();defs.insert("root".into(),vec![json!({"slots":[["type","default","description"],["engine","stock","Engine"],["extra","optional","Extra"]]})]);defs.insert("stock".into(),vec![json!({"flexbodies":[["mesh"],["engine_mesh"]],"slots":[["type","default"],["cycle","root"]]})]);defs.insert("optional".into(),vec![json!({"flexbodies":[["mesh"],["extra_mesh"]]})]);let mut out=Assembly::default();select_meshes(&json!({"mainPartName":"root","parts":{"extra":""}}),&defs,&mut out);assert_eq!(out.meshes,vec!["engine_mesh"]);assert_eq!(out.mesh_parts["engine_mesh"],vec!["stock"]);assert_eq!(out.parts,vec!["root","stock"]);}}
