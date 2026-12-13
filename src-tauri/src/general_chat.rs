@@ -58,7 +58,7 @@ fn branch_from(source:&Chat,index:usize)->Result<Chat,String>{
 
 const EXTENSIONS:&[&str]=&["txt","md","csv","json","xml","yaml","yml","toml","ini","cfg","log","py","js","ts","tsx","jsx","html","css","rs","c","h","cpp","hpp","cs","java","sql","sh","ps1","bat","lua","jbeam","pc","pdf","docx"];
 fn valid_name(name:&str)->bool{
- !name.is_empty()&&name.len()<=255&&crate::projects::safe_relative(name).is_ok()&&!name.contains('/')&&std::path::Path::new(name).extension().and_then(|s|s.to_str()).is_some_and(|s|EXTENSIONS.contains(&s.to_ascii_lowercase().as_str()))
+ !name.is_empty()&&name.len()<=255&&crate::projects::safe_relative(name).is_ok()&&!name.contains('/')&&std::path::Path::new(name).extension().and_then(|s|s.to_str()).is_some_and(|s|(EXTENSIONS.contains(&s.to_ascii_lowercase().as_str())||s.eq_ignore_ascii_case("zip")))
 }
 pub(crate) fn validate_attachments(files:&[Attachment])->Result<(),String>{
  if files.len()>3{return Err("Máximo 3 archivos por consulta".into())}
